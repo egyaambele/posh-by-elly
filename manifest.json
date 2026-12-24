@@ -1,26 +1,26 @@
 {
   "id": "./",
-  "name": "Daylight — Weather, at a glance",
-  "short_name": "Daylight",
-  "description": "A calm, clear look at the weather today and over the next five days.",
+  "name": "POSH BY ELLY — Good finds. Good energy.",
+  "short_name": "POSH BY ELLY",
+  "description": "Thoughtful everyday finds and a friendly sub-agent community.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eef5fb",
-  "theme_color": "#eef5fb",
+  "background_color": "#f5f4ed",
+  "theme_color": "#214e38",
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",

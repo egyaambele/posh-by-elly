@@ -1,8 +1,7 @@
-const CACHE_NAME = "daylight-shell-v1";
+const CACHE_NAME = "posh-elly-shell-v1";
 const APP_SHELL = [
   "./index.html",
   "./manifest.json",
-  "./background.svg",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png"
@@ -20,7 +19,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((key) => key.startsWith("daylight-shell-") && key !== CACHE_NAME)
+        .filter((key) => (key.startsWith("daylight-shell-") || key.startsWith("push-elly-shell-") || key.startsWith("posh-elly-shell-")) && key !== CACHE_NAME)
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );

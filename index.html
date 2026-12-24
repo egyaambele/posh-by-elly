@@ -3,1037 +3,785 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eef5fb">
-  <meta name="theme-color" content="#101923" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="A calm, clear look at the weather today and over the next five days.">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Daylight">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="description" content="Thoughtful everyday finds, proudly brought to you by POSH BY ELLY. Shop with us or grow your business as a sub-agent.">
+  <meta name="color-scheme" content="light">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>Daylight — Weather, at a glance</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <title>POSH BY ELLY — Good finds. Good energy.</title>
   <style>
     :root {
-      color-scheme: light dark;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 15px;
+      color: #202c23;
+      background: #f5f4ed;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
-      --page: #eef5fb;
-      --surface: #ffffff;
-      --surface-soft: #f5f9fd;
-      --text: #152b42;
-      --muted: #718499;
-      --line: #e6edf4;
-      --blue: #2876c8;
-      --blue-deep: #17528e;
-      --sky: #e4f2ff;
-      --sun: #f5b84b;
-      --shadow: 0 22px 65px rgb(34 77 118 / 10%);
-      --background-fade: 48%;
+      --ink: #202c23;
+      --muted: #687269;
+      --paper: #f5f4ed;
+      --white: #fffefa;
+      --green: #214e38;
+      --green-dark: #193d2b;
+      --lime: #d7ed54;
+      --line: #e5e6db;
+      --orange: #e47b4f;
+      --serif: Georgia, "Times New Roman", serif;
+      --shadow: 0 18px 55px rgb(34 49 37 / 12%);
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      min-width: 320px;
-      min-height: 100vh;
-      margin: 0;
-      padding: 46px 20px 34px;
-      background-color: var(--page);
-      background-image:
-        linear-gradient(180deg, rgb(238 245 251 / var(--background-fade)), rgb(238 245 251 / min(100%, calc(var(--background-fade) + 18%)))),
-        var(--background-art, url("./background.svg"));
-      background-position: center, center 44%;
-      background-size: cover;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-      color: var(--text);
-      font-size: 15px;
-    }
-
-    button, input { font: inherit; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { min-width: 320px; margin: 0; color: var(--ink); background: var(--paper); }
+    body.dialog-open { overflow: hidden; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
     button { color: inherit; }
-
-    .app {
-      width: min(100%, 500px);
-      margin: 0 auto;
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: min(1190px, calc(100% - 48px)); margin-inline: auto; }
+    .announcement { padding: 9px 16px; background: var(--green); color: #fff; text-align: center; font-size: 11px; font-weight: 650; letter-spacing: .08em; }
+    .announcement a { text-decoration: underline; text-underline-offset: 3px; }
+    .site-header { position: sticky; z-index: 20; top: 0; border-bottom: 1px solid rgb(32 44 35 / 7%); background: rgb(245 244 237 / 95%); backdrop-filter: blur(14px); }
+    .nav { min-height: 77px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+    .brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--lime); color: var(--green); }
+    .brand-icon svg { width: 26px; height: 26px; }
+    .brand-name { font-size: 13px; font-weight: 900; letter-spacing: .105em; line-height: 1.05; }
+    .brand-name span { display: block; margin-top: 4px; font-size: 9px; font-weight: 650; letter-spacing: .19em; }
+    .nav-links { display: flex; align-items: center; gap: 29px; color: #4a584c; font-size: 12px; font-weight: 650; }
+    .nav-links a:hover, .footer-links a:hover { color: var(--orange); }
+    .nav-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-button { position: relative; display: inline-flex; min-width: 40px; height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; }
+    .icon-button:hover { border-color: var(--green); }
+    .icon-button svg { width: 17px; height: 17px; }
+    .cart-count { display: grid; min-width: 19px; height: 19px; place-items: center; padding-inline: 4px; border-radius: 99px; background: var(--lime); font-size: 10px; font-weight: 800; }
+    .install-button { border-color: var(--green); color: var(--green); font-size: 10px; font-weight: 750; }
+    .mobile-menu { display: none; }
+    .button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 9px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; background: var(--green); color: white; font-size: 12px; font-weight: 750; cursor: pointer; transition: transform .18s, background .18s; }
+    .button:hover { transform: translateY(-2px); background: var(--green-dark); }
+    .button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .button svg { width: 16px; height: 16px; }
+    .button.light { background: white; color: var(--green); }
+    .button.light:hover { background: var(--lime); }
+    .button.outline { border-color: #b7c5b8; background: transparent; color: var(--green); }
+    .button.outline:hover { background: #fffefa; }
+    .button.small { min-height: 37px; padding-inline: 14px; font-size: 11px; }
+    .hero { display: grid; min-height: 545px; grid-template-columns: 1fr 1fr; overflow: hidden; margin-top: 30px; border-radius: 25px; background: #dbe8d6; }
+    .hero-copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 65px clamp(32px, 6vw, 82px); }
+    .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow::before { width: 21px; height: 2px; background: var(--orange); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 { max-width: 520px; margin-bottom: 18px; font-family: var(--serif); font-size: clamp(48px, 6.3vw, 76px); font-weight: 500; letter-spacing: -.065em; line-height: .99; }
+    .hero h1 em { color: var(--green); font-weight: 500; }
+    .hero-lede { max-width: 380px; margin-bottom: 27px; color: #546556; font-size: 14px; line-height: 1.8; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-note { display: flex; align-items: center; gap: 9px; margin: 33px 0 0; color: #647568; font-size: 10px; }
+    .avatar-stack { display: flex; padding-left: 4px; }
+    .avatar-stack span { display: grid; width: 24px; height: 24px; place-items: center; margin-left: -5px; border: 2px solid #dbe8d6; border-radius: 50%; background: #f6ba8b; color: #5a3927; font-size: 9px; font-weight: 800; }
+    .avatar-stack span:nth-child(2) { background: #d6a48b; }.avatar-stack span:nth-child(3) { background: #dfd675; }
+    .hero-art { position: relative; min-height: 430px; overflow: hidden; background: #b9c9ae; }
+    .hero-art > img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: center; }
+    .hero-art::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(26 42 29 / 25%), transparent 48%); content: ""; }
+    .hero-sticker { position: absolute; z-index: 1; top: 28px; right: 28px; display: grid; width: 82px; height: 82px; place-items: center; border-radius: 50%; background: var(--lime); color: var(--green); text-align: center; transform: rotate(9deg); }
+    .hero-sticker strong { font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: .95; }
+    .hero-sticker small { display: block; margin-top: 4px; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+    .hero-caption { position: absolute; z-index: 1; right: 24px; bottom: 21px; left: 24px; display: flex; align-items: end; justify-content: space-between; color: white; }
+    .hero-caption strong { font-family: var(--serif); font-size: 22px; font-weight: 500; }
+    .hero-caption span { font-size: 10px; }
+    .trust-row { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 90px; padding: 23px 10px; border-bottom: 1px solid var(--line); }
+    .trust-item { display: flex; align-items: center; justify-content: center; gap: 11px; padding: 4px 12px; border-right: 1px solid var(--line); }
+    .trust-item:last-child { border: 0; }
+    .trust-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #e7ebd8; color: var(--green); }
+    .trust-icon svg { width: 17px; height: 17px; }
+    .trust-item strong { display: block; margin-bottom: 3px; font-size: 11px; }
+    .trust-item small { color: var(--muted); font-size: 9px; }
+    .section { margin-bottom: 100px; scroll-margin-top: 105px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 27px; }
+    .section-heading .eyebrow { margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-family: var(--serif); font-size: clamp(33px, 4vw, 46px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+    .section-heading > p { max-width: 340px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .collection-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
+    .filter-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip { min-height: 34px; padding: 0 15px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: #59645a; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .filter-chip.active, .filter-chip:hover { border-color: var(--green); background: var(--green); color: white; }
+    .search-box { display: flex; width: min(220px, 40vw); height: 38px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--white); }
+    .search-box svg { width: 14px; height: 14px; color: var(--muted); }
+    .search-box input { width: 100%; border: 0; outline: 0; background: transparent; font-size: 10px; }
+    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
+    .product-card { min-width: 0; }
+    .product-image { position: relative; height: auto; aspect-ratio: 1 / 1.12; overflow: hidden; border-radius: 16px; background: #e8e7dc; }
+    .product-image > img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+    .product-card:hover .product-image > img { transform: scale(1.045); }
+    .product-tag { position: absolute; top: 12px; left: 12px; padding: 6px 9px; border-radius: 99px; background: var(--white); font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .add-button { position: absolute; right: 11px; bottom: 11px; display: grid; width: 39px; height: 39px; place-items: center; border: 0; border-radius: 50%; background: var(--lime); color: var(--green); cursor: pointer; transition: transform .18s; }
+    .add-button:hover { transform: rotate(90deg); }
+    .add-button svg { width: 17px; height: 17px; }
+    .product-meta { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 13px 2px 0; }
+    .product-name { margin: 0 0 5px; font-size: 12px; font-weight: 750; }
+    .product-category { margin: 0; color: var(--muted); font-size: 9px; }
+    .product-price { flex: 0 0 auto; font-size: 12px; font-weight: 800; }
+    .empty-products { grid-column: 1 / -1; padding: 45px; border: 1px dashed #cdd3c6; border-radius: 16px; color: var(--muted); text-align: center; }
+    .story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(35px, 8vw, 105px); align-items: center; }
+    .story-image { position: relative; height: 445px; overflow: hidden; border-radius: 18px; background: #d8c6b3; }
+    .story-image img { width: 100%; height: 100%; object-fit: cover; }
+    .story-badge { position: absolute; right: 18px; bottom: 18px; padding: 13px 17px; border-radius: 12px; background: var(--lime); color: var(--green); font-size: 10px; font-weight: 800; }
+    .story-copy .eyebrow { margin-bottom: 15px; }
+    .story-copy h2 { max-width: 490px; margin-bottom: 17px; font-family: var(--serif); font-size: clamp(37px, 4.7vw, 56px); font-weight: 500; letter-spacing: -.05em; line-height: 1.02; }
+    .story-copy p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .story-copy .button { margin-top: 10px; }
+    .agent-banner { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; overflow: hidden; padding: clamp(30px, 5vw, 58px); border-radius: 21px; background: var(--green); color: white; }
+    .agent-banner::after { position: absolute; top: -95px; right: 12%; width: 280px; height: 280px; border: 1px solid rgb(255 255 255 / 13%); border-radius: 50%; box-shadow: 0 0 0 35px rgb(255 255 255 / 4%), 0 0 0 70px rgb(255 255 255 / 3%); content: ""; pointer-events: none; }
+    .agent-banner .eyebrow { color: var(--lime); }
+    .agent-banner h2 { position: relative; z-index: 1; max-width: 570px; margin: 0 0 10px; font-family: var(--serif); font-size: clamp(34px, 4.5vw, 52px); font-weight: 500; letter-spacing: -.045em; line-height: 1.03; }
+    .agent-banner p:not(.eyebrow) { position: relative; z-index: 1; max-width: 570px; margin: 0; color: #d4dfd4; font-size: 12px; line-height: 1.8; }
+    .agent-banner .button { position: relative; z-index: 1; white-space: nowrap; }
+    .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .value-card { padding: 23px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
+    .value-card span { display: grid; width: 36px; height: 36px; place-items: center; margin-bottom: 20px; border-radius: 11px; background: #edf0df; color: var(--green); font-size: 16px; }
+    .value-card h3 { margin-bottom: 7px; font-size: 13px; }
+    .value-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.75; }
+    .faq-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+    .faq-list details { padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 12px; font-weight: 750; cursor: pointer; list-style: none; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { color: var(--orange); font-size: 18px; content: "+"; }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-list details p { margin: 11px 22px 0 0; color: var(--muted); font-size: 11px; line-height: 1.75; }
+    .contact-panel { display: grid; grid-template-columns: .8fr 1.2fr; gap: 38px; padding: clamp(25px, 5vw, 50px); border-radius: 20px; background: #e9ebdd; }
+    .contact-panel h2 { margin-bottom: 10px; font-family: var(--serif); font-size: 38px; font-weight: 500; letter-spacing: -.04em; }
+    .contact-panel p { color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; align-content: center; }
+    .contact-form .field:last-of-type { grid-column: 1 / -1; }
+    .contact-form .button { justify-self: start; }
+    .site-footer { margin-top: 90px; padding: 48px 0 22px; background: #192d20; color: white; }
+    .footer-top { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 35px; padding-bottom: 38px; }
+    .footer-brand p { max-width: 250px; margin: 15px 0 0; color: #bac6bb; font-size: 10px; line-height: 1.8; }
+    .footer-heading { margin: 0 0 15px; color: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .footer-links { display: grid; gap: 11px; color: #d2dbd3; font-size: 10px; }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 13%); color: #aab9ad; font-size: 9px; }
+    .demo-note { position: fixed; z-index: 18; right: 13px; bottom: 13px; max-width: 255px; padding: 10px 13px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 10px; background: #243f2e; box-shadow: 0 7px 25px rgb(0 0 0 / 15%); color: #eff5e3; font-size: 9px; line-height: 1.55; }
+    .demo-note strong { color: var(--lime); }
+    dialog { width: min(530px, calc(100% - 24px)); max-height: min(88vh, 850px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--white); color: var(--ink); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgb(17 33 22 / 53%); backdrop-filter: blur(4px); }
+    .dialog-head { position: sticky; z-index: 2; top: 0; display: flex; align-items: start; justify-content: space-between; gap: 18px; padding: 22px 24px 17px; border-bottom: 1px solid var(--line); background: var(--white); }
+    .dialog-head h2 { margin: 0 0 5px; font-family: var(--serif); font-size: 27px; font-weight: 500; letter-spacing: -.035em; }
+    .dialog-head p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .close-button { display: grid; width: 33px; height: 33px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; font-size: 19px; cursor: pointer; }
+    .dialog-body { padding: 21px 24px 24px; }
+    .field { display: grid; gap: 6px; margin-bottom: 13px; }
+    .field label { color: #445145; font-size: 10px; font-weight: 750; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #dfe3d8; border-radius: 9px; outline: none; background: white; color: var(--ink); font-size: 11px; }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #6b9474; box-shadow: 0 0 0 3px rgb(83 135 97 / 12%); }
+    .field-help, .subtle { color: var(--muted); font-size: 9px; line-height: 1.7; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-error { min-height: 18px; margin: -2px 0 12px; color: #a94932; font-size: 10px; line-height: 1.6; }
+    .form-success { color: var(--green); }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: #899187; font-size: 9px; }
+    .divider::before, .divider::after { height: 1px; flex: 1; background: var(--line); content: ""; }
+    .dialog-switch { margin: 14px 0 0; color: var(--muted); text-align: center; font-size: 10px; }
+    .text-button { padding: 0; border: 0; background: none; color: var(--green); font-size: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .cart-dialog { width: min(475px, calc(100% - 16px)); max-height: min(94vh, 900px); margin: 0 0 0 auto; border-radius: 18px 0 0 18px; }
+    .cart-dialog[open] { position: fixed; inset: 0 0 0 auto; height: 100dvh; }
+    .cart-items { display: grid; gap: 13px; }
+    .cart-item { display: grid; grid-template-columns: 69px 1fr auto; align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+    .cart-item img { width: 69px; height: 75px; border-radius: 10px; object-fit: cover; background: #eee; }
+    .cart-item strong { display: block; margin-bottom: 5px; font-size: 11px; }
+    .cart-item small { color: var(--muted); font-size: 9px; }
+    .quantity { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .quantity button { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; }
+    .quantity span { font-size: 10px; font-weight: 750; }
+    .cart-total { display: flex; justify-content: space-between; margin: 19px 0; font-size: 13px; font-weight: 800; }
+    .cart-empty { padding: 30px 12px; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.7; }
+    .cart-empty .button { margin-top: 12px; }
+    .payment-note { padding: 12px; border-radius: 10px; background: #f0f1e8; color: #59665a; font-size: 9px; line-height: 1.7; }
+    .payment-note strong { color: var(--green); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 9px; }
+    .data-table th, .data-table td { padding: 10px 7px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    .data-table th { color: var(--muted); font-size: 8px; letter-spacing: .06em; text-transform: uppercase; }
+    .data-table td { line-height: 1.6; }
+    .data-table .button { min-height: 29px; padding-inline: 9px; font-size: 8px; }
+    .status { display: inline-block; padding: 4px 7px; border-radius: 99px; background: #edf0df; color: var(--green); font-size: 8px; font-weight: 800; }
+    .status.pending { background: #fff0d9; color: #8d5b19; }
+    .status.rejected { background: #f9e4e0; color: #9c3e30; }
+    .admin-tabs { display: flex; gap: 7px; overflow-x: auto; margin: 0 -3px 17px; padding: 0 3px 5px; }
+    .admin-tabs button { flex: 0 0 auto; padding: 8px 11px; border: 1px solid var(--line); border-radius: 99px; background: transparent; font-size: 9px; font-weight: 750; cursor: pointer; }
+    .admin-tabs button.active { border-color: var(--green); background: var(--green); color: white; }
+    .admin-panel { min-height: 80px; }
+    .admin-warning { margin-bottom: 18px; padding: 12px; border: 1px solid #ead3a6; border-radius: 10px; background: #fff8e9; color: #765a2c; font-size: 9px; line-height: 1.7; }
+    .account-card { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; padding: 14px; border-radius: 12px; background: #edf0df; }
+    .account-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--green); color: white; font-family: var(--serif); font-size: 17px; }
+    .account-card strong { display: block; margin-bottom: 3px; font-size: 11px; }
+    .account-card small { color: var(--muted); font-size: 9px; }
+    .account-section-title { margin: 20px 0 10px; font-size: 11px; }
+    .order-card { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .order-card-top { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; font-weight: 750; }
+    .order-card p { margin: 7px 0 0; color: var(--muted); font-size: 9px; line-height: 1.7; }
+    .legal-copy p, .legal-copy li { color: var(--muted); font-size: 10px; line-height: 1.8; }
+    .legal-copy h3 { margin: 18px 0 6px; font-size: 12px; }
+    .toast { position: fixed; z-index: 50; bottom: 25px; left: 50%; max-width: calc(100% - 32px); padding: 12px 17px; border-radius: 99px; background: var(--ink); box-shadow: var(--shadow); color: white; font-size: 10px; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    :focus-visible { outline: 3px solid #ef9b6e; outline-offset: 3px; }
+    @media (max-width: 850px) {
+      .nav-links { gap: 16px; }
+      .nav-links a { font-size: 10px; }
+      .hero { min-height: 445px; }
+      .hero-copy { padding: 45px 35px; }
+      .hero h1 { font-size: clamp(48px, 7vw, 64px); }
+      .trust-item { flex-direction: column; gap: 6px; text-align: center; }
+      .trust-item small { display: block; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 25px 16px; }
+      .product-image { aspect-ratio: 1.1 / 1; }
     }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 27px;
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 30px, 480px); }
+      .announcement { font-size: 9px; }
+      .nav { min-height: 65px; gap: 8px; }
+      .brand-icon { width: 34px; height: 34px; }
+      .brand-name { font-size: 11px; }
+      .nav-links { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; align-items: stretch; gap: 0; padding: 8px 15px 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
+      .nav-links.open { display: grid; }
+      .nav-links a { padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 12px; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .icon-button { min-width: 37px; height: 37px; padding-inline: 8px; }
+      .nav-actions #account-button span { display: none; }
+      .nav-actions #install-button span { display: none; }
+      .mobile-menu { display: inline-flex; }
+      .hero { grid-template-columns: 1fr; margin-top: 14px; border-radius: 17px; }
+      .hero-copy { min-height: 385px; padding: 40px 27px 33px; }
+      .hero h1 { max-width: 430px; font-size: clamp(49px, 14vw, 68px); }
+      .hero-lede { font-size: 12px; }
+      .hero-art { min-height: 290px; }
+      .hero-sticker { top: 18px; right: 18px; width: 70px; height: 70px; }
+      .hero-sticker strong { font-size: 17px; }
+      .trust-row { grid-template-columns: 1fr 1fr; gap: 19px 4px; margin-bottom: 65px; }
+      .trust-item { border: 0; }
+      .section { margin-bottom: 68px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+      .section-heading > p { font-size: 11px; }
+      .collection-toolbar { align-items: flex-start; flex-direction: column; }
+      .filter-list { gap: 6px; }
+      .filter-chip { min-height: 31px; padding-inline: 11px; font-size: 9px; }
+      .search-box { width: 100%; }
+      .product-grid { gap: 22px 11px; }
+      .product-image { aspect-ratio: .92 / 1; border-radius: 12px; }
+      .product-meta { flex-direction: column; gap: 5px; padding-top: 9px; }
+      .product-name { font-size: 11px; }
+      .product-price { font-size: 11px; }
+      .product-tag { top: 8px; left: 8px; padding: 5px 7px; font-size: 7px; }
+      .add-button { right: 8px; bottom: 8px; width: 34px; height: 34px; }
+      .story { grid-template-columns: 1fr; gap: 26px; }
+      .story-image { height: 340px; }
+      .story-copy h2 { font-size: 44px; }
+      .agent-banner { grid-template-columns: 1fr; gap: 19px; padding: 30px 24px; }
+      .agent-banner .button { justify-self: start; }
+      .values { grid-template-columns: 1fr; gap: 10px; }
+      .value-card { display: grid; grid-template-columns: 40px 1fr; column-gap: 13px; padding: 16px; }
+      .value-card span { grid-row: span 2; margin: 0; }
+      .value-card h3 { align-self: end; margin-bottom: 4px; }
+      .faq-list { grid-template-columns: 1fr; }
+      .contact-panel { grid-template-columns: 1fr; gap: 15px; padding: 24px 19px; }
+      .contact-panel h2 { font-size: 34px; }
+      .contact-form { gap: 8px; }
+      .contact-form .field { grid-column: 1 / -1; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-bottom { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .site-footer { margin-top: 65px; }
+      .demo-note { right: 8px; bottom: 8px; max-width: 205px; font-size: 8px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .dialog-body { padding: 18px; }
+      .dialog-head { padding: 18px; }
+      .data-table th, .data-table td { padding: 8px 4px; }
+      .cart-dialog { border-radius: 17px 0 0 17px; }
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 15px;
-      font-weight: 750;
-      letter-spacing: -.035em;
-    }
-
-    .brand-mark {
-      display: grid;
-      width: 32px;
-      height: 32px;
-      place-items: center;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #5db2f2, #2975c4);
-      box-shadow: 0 5px 13px rgb(41 117 196 / 25%);
-      color: white;
-    }
-
-    .brand-mark svg { width: 19px; height: 19px; }
-
-    .live-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 650;
-      letter-spacing: .025em;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #49b98a;
-      box-shadow: 0 0 0 3px rgb(73 185 138 / 13%);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .background-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 10px;
-      border: 1px solid rgb(214 227 239 / 90%);
-      border-radius: 10px;
-      background: rgb(255 255 255 / 70%);
-      color: #486982;
-      font-size: 12px;
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .background-button:hover { border-color: #9dc9ec; background: white; color: var(--blue-deep); }
-    .background-button svg { width: 15px; height: 15px; }
-    .background-button:focus-visible, .dialog-close:focus-visible, .dialog-action:focus-visible {
-      outline: 3px solid #78b9ed;
-      outline-offset: 3px;
-    }
-
-    .background-dialog {
-      width: min(420px, calc(100vw - 28px));
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 25px 80px rgb(9 29 48 / 25%);
-    }
-
-    .background-dialog::backdrop { background: rgb(8 20 32 / 55%); backdrop-filter: blur(4px); }
-    .dialog-content { padding: 22px; }
-    .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-    .dialog-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
-    .dialog-heading p { margin: 5px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-
-    .dialog-close {
-      display: grid;
-      width: 32px;
-      height: 32px;
-      flex: 0 0 auto;
-      place-items: center;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface-soft);
-      color: var(--muted);
-      font-size: 20px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .file-label, .fade-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
-
-    .file-input {
-      display: block;
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--surface-soft);
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .file-help { display: block; margin: 7px 0 19px; color: var(--muted); font-size: 11px; }
-    .fade-value { float: right; color: var(--muted); font-size: 12px; font-weight: 550; }
-    .fade-input { display: block; width: 100%; margin: 11px 0 4px; accent-color: var(--blue); cursor: pointer; }
-    .fade-help { display: block; margin-bottom: 19px; color: var(--muted); font-size: 11px; }
-    .dialog-message { min-height: 18px; margin: -4px 0 12px; color: var(--muted); font-size: 12px; }
-    .dialog-message.error { color: #ad6d43; }
-
-    .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .dialog-action {
-      min-height: 37px;
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .dialog-action:hover { border-color: #aacde9; color: var(--blue-deep); }
-    .dialog-action.primary { border-color: var(--blue); background: var(--blue); color: white; }
-
-    .search-wrap { position: relative; margin-bottom: 20px; }
-
-    .search-wrap svg {
-      position: absolute;
-      top: 50%;
-      left: 16px;
-      width: 18px;
-      height: 18px;
-      transform: translateY(-50%);
-      color: #8296aa;
-      pointer-events: none;
-    }
-
-    .search {
-      width: 100%;
-      height: 52px;
-      padding: 0 56px 0 44px;
-      border: 1px solid rgb(214 227 239 / 85%);
-      border-radius: 15px;
-      outline: none;
-      background: rgb(255 255 255 / 84%);
-      box-shadow: 0 5px 20px rgb(33 70 105 / 4%);
-      color: var(--text);
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    .search::placeholder { color: #95a5b5; }
-    .search:focus {
-      border-color: #80b8e9;
-      box-shadow: 0 0 0 4px rgb(55 142 218 / 12%);
-    }
-
-    .search-button {
-      position: absolute;
-      top: 7px;
-      right: 7px;
-      display: grid;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border: 0;
-      border-radius: 11px;
-      background: var(--blue);
-      color: #fff;
-      cursor: pointer;
-      transition: background .2s, transform .2s;
-    }
-
-    .search-button:hover { background: var(--blue-deep); }
-    .search-button:active { transform: scale(.96); }
-    .search-button svg { width: 17px; height: 17px; }
-
-    .search-button:focus-visible, .quick-city:focus-visible {
-      outline: 3px solid #78b9ed;
-      outline-offset: 3px;
-    }
-
-    .quick-cities {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: -7px 0 21px 2px;
-    }
-
-    .quick-label { margin-right: 1px; color: var(--muted); font-size: 12px; }
-
-    .quick-city {
-      padding: 5px 10px;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      background: rgb(255 255 255 / 56%);
-      color: #5c7187;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all .2s;
-    }
-
-    .quick-city:hover { border-color: #c9dff1; background: white; color: var(--blue-deep); }
-
-    .location-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border: 1px solid #c9dff1;
-      border-radius: 999px;
-      background: rgb(255 255 255 / 78%);
-      color: var(--blue-deep);
-      font-size: 12px;
-      font-weight: 650;
-      cursor: pointer;
-      transition: background .2s, border-color .2s;
-    }
-
-    .location-button:hover { border-color: #9dc9ec; background: white; }
-    .location-button:disabled { cursor: progress; opacity: .65; }
-    .location-button svg { width: 13px; height: 13px; }
-
-    .current-card {
-      position: relative;
-      overflow: hidden;
-      min-height: 244px;
-      padding: 25px 27px 24px;
-      border: 1px solid rgb(255 255 255 / 65%);
-      border-radius: 23px;
-      background:
-        radial-gradient(circle at 88% 22%, rgb(255 255 255 / 45%) 0 1px, transparent 2px),
-        linear-gradient(128deg, #3e94d8 0%, #397fc4 52%, #316eaf 100%);
-      box-shadow: 0 18px 34px rgb(41 112 177 / 20%);
-      color: white;
-    }
-
-    .current-card::before, .current-card::after {
-      position: absolute;
-      content: "";
-      border: 1px solid rgb(255 255 255 / 11%);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .current-card::before { width: 280px; height: 280px; top: -167px; right: -66px; }
-    .current-card::after { width: 355px; height: 355px; top: -204px; right: -103px; }
-
-    .current-content { position: relative; z-index: 1; }
-
-    .place-line {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -.01em;
-    }
-
-    .place-line svg { width: 15px; height: 15px; opacity: .8; }
-
-    .current-date {
-      margin-top: 5px;
-      color: rgb(255 255 255 / 76%);
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .current-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 117px;
-    }
-
-    .temperature {
-      margin: 2px 0 0 -4px;
-      font-size: clamp(68px, 17vw, 88px);
-      font-weight: 300;
-      letter-spacing: -.095em;
-      line-height: 1;
-    }
-
-    .temperature .degree {
-      display: inline-block;
-      margin-left: 4px;
-      font-size: .56em;
-      font-weight: 350;
-      letter-spacing: -.05em;
-      vertical-align: top;
-    }
-
-    .condition-wrap { padding: 7px 6px 0 0; text-align: center; }
-    .condition-icon { width: 67px; height: 67px; margin: 0 auto 1px; }
-    .condition-icon svg { width: 100%; height: 100%; overflow: visible; }
-    .condition { font-size: 13px; font-weight: 650; }
-
-    .current-bottom {
-      display: flex;
-      align-items: center;
-      gap: 17px;
-      padding-top: 14px;
-      border-top: 1px solid rgb(255 255 255 / 21%);
-      color: rgb(255 255 255 / 89%);
-      font-size: 12px;
-    }
-
-    .current-bottom span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .current-bottom svg { width: 15px; height: 15px; opacity: .86; }
-    .current-bottom strong { color: white; font-weight: 650; }
-
-    .section-heading {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 27px 2px 13px;
-    }
-
-    .section-heading h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 750;
-      letter-spacing: -.025em;
-    }
-
-    .section-heading span { color: var(--muted); font-size: 12px; }
-
-    .forecast {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    .forecast-card {
-      display: flex;
-      min-height: 141px;
-      flex-direction: column;
-      align-items: center;
-      padding: 13px 5px 12px;
-      border: 1px solid rgb(226 235 244 / 95%);
-      border-radius: 16px;
-      background: var(--surface);
-      box-shadow: 0 6px 18px rgb(33 70 105 / 4%);
-    }
-
-    .forecast-day { color: #657b91; font-size: 12px; font-weight: 650; }
-    .forecast-icon { width: 39px; height: 39px; margin: 7px 0 5px; }
-    .forecast-icon svg { width: 100%; height: 100%; }
-    .forecast-condition { min-height: 15px; color: var(--muted); font-size: 10px; white-space: nowrap; }
-    .forecast-temps { display: flex; gap: 7px; margin-top: 6px; font-size: 12px; font-weight: 700; }
-    .forecast-temps .low { color: #91a1b1; font-weight: 550; }
-
-    .message {
-      min-height: 19px;
-      margin: 12px 2px 0;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .message.error { color: #ad6d43; }
-
-    .footer {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 18px;
-      color: #8798a9;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .footer svg { width: 13px; height: 13px; color: var(--blue); }
-
-    .loading .search-button { cursor: progress; opacity: .8; }
-    .loading .current-card { opacity: .72; }
-
-    @media (max-width: 430px) {
-      body { padding: 27px 15px 25px; }
-      .top-actions { gap: 8px; }
-      .background-button { padding: 7px 8px; }
-      .current-card { padding: 22px 21px 20px; }
-      .forecast { gap: 6px; }
-      .forecast-card { min-height: 136px; padding-right: 2px; padding-left: 2px; }
-      .forecast-temps { gap: 5px; font-size: 11px; }
-      .current-bottom { gap: 12px; font-size: 11px; }
-    }
-
-    @media (max-width: 370px) {
-      .live-label > span:last-child { display: none; }
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --page: #101923;
-        --surface: #1b2835;
-        --surface-soft: #202f3e;
-        --text: #e8f0f7;
-        --muted: #98aabc;
-        --line: #2a3a49;
-        --blue: #408fd5;
-        --blue-deep: #64a7e4;
-        --sky: #253b4f;
-        --shadow: 0 22px 65px rgb(0 0 0 / 18%);
-      }
-
-      body {
-        background-color: var(--page);
-        background-image:
-          linear-gradient(180deg, rgb(16 25 35 / clamp(58%, calc(var(--background-fade) + 20%), 94%)), rgb(16 25 35 / clamp(68%, calc(var(--background-fade) + 30%), 96%))),
-          var(--background-art, url("./background.svg"));
-        background-position: center, center 44%;
-        background-size: cover;
-        background-attachment: fixed;
-        background-repeat: no-repeat;
-      }
-
-      .search { border-color: #2a3d4f; background: #1b2835; box-shadow: 0 5px 20px rgb(0 0 0 / 10%); }
-      .search::placeholder { color: #8295a8; }
-      .quick-city { background: #1b2835; color: #b2c2d1; }
-      .quick-city:hover { border-color: #42637f; background: #223446; color: #a9d6ff; }
-      .background-button { border-color: #2a3d4f; background: rgb(27 40 53 / 76%); color: #b2c2d1; }
-      .background-button:hover { border-color: #527795; background: #223446; color: #a9d6ff; }
-      .location-button { border-color: #36536d; background: #1b2835; color: #a9d6ff; }
-      .location-button:hover { border-color: #527795; background: #223446; }
-      .forecast-card { border-color: #273948; box-shadow: 0 6px 18px rgb(0 0 0 / 10%); }
-      .forecast-day { color: #bbc9d6; }
-      .forecast-temps .low { color: #8498aa; }
-      .footer { color: #8295a8; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1m13.4 0h2.1M5.8 5.8l1.5 1.5m9.4 9.4 1.5 1.5m0-12.4-1.5 1.5m-9.4 9.4-1.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="1.7"/>
-          </svg>
-        </span>
-        Daylight
+  <div class="announcement">GOOD FINDS, GOOD ENERGY <span aria-hidden="true">✦</span> Need a hand? <a href="tel:+233545238258">Call 054 523 8258</a></div>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="POSH BY ELLY home">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 25V7h9.1a5.6 5.6 0 0 1 0 11.2H12M19 24l6-8 5 8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m22 13 3-4 3 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-name">POSH BY ELLY<span>GOOD FINDS. GOOD ENERGY.</span></span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#agents">Become an agent</a><a href="#support">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button" id="account-button" type="button" aria-label="Sign in or view account"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Account</span></button>
+        <button class="icon-button install-button" id="install-button" type="button" aria-label="Install POSH BY ELLY app" title="Install POSH BY ELLY"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install app</span></button>
+        <button class="icon-button" id="cart-button" type="button" aria-label="Open shopping bag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="cart-count" id="cart-count" aria-live="polite">0</span></button>
+        <button class="icon-button mobile-menu" id="menu-button" type="button" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </div>
-      <div class="top-actions">
-        <button class="background-button" id="edit-background" type="button" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Edit background
-        </button>
-        <div class="live-label"><span class="live-dot" aria-hidden="true"></span><span id="source-label">Live weather</span></div>
-      </div>
-    </header>
-
-    <dialog class="background-dialog" id="background-dialog" aria-labelledby="background-dialog-title">
-      <div class="dialog-content">
-        <div class="dialog-heading">
-          <div>
-            <h2 id="background-dialog-title">Edit your background</h2>
-            <p>Choose a photo and adjust how softly it shows behind the forecast.</p>
-          </div>
-          <button class="dialog-close" id="close-background-dialog" type="button" aria-label="Close">&times;</button>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A little something for your everyday</p>
+          <h1 id="hero-title">Find your<br><em>feel-good</em> thing.</h1>
+          <p class="hero-lede">Thoughtful picks, lovely little upgrades and everyday essentials. Curated with care, delivered with a smile.</p>
+          <div class="hero-buttons"><a class="button" href="#shop">Explore the shop <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="button outline" href="#agents">Grow with us</a></div>
+          <p class="hero-note"><span class="avatar-stack" aria-hidden="true"><span>E</span><span>A</span><span>J</span></span> A growing community shopping and sharing the good stuff.</p>
         </div>
-        <label class="file-label" for="background-file">Background image</label>
-        <input class="file-input" id="background-file" type="file" accept="image/jpeg,image/png,image/webp">
-        <small class="file-help">Choose a JPG, PNG, or WebP image up to 1.5 MB. It stays on this device.</small>
-        <label class="fade-label" for="background-fade">
-          Image softness <output class="fade-value" id="background-fade-value">48%</output>
-        </label>
-        <input class="fade-input" id="background-fade" type="range" min="0" max="80" value="48">
-        <small class="fade-help">Move right to soften the image and keep text easy to read.</small>
-        <p class="dialog-message" id="background-message" role="status" aria-live="polite"></p>
-        <div class="dialog-actions">
-          <button class="dialog-action" id="reset-background" type="button">Reset background</button>
-          <button class="dialog-action primary" id="done-background" type="button">Done</button>
+        <div class="hero-art">
+          <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Carefully styled fashion and accessories in warm natural light">
+          <div class="hero-sticker"><div><strong>Made<br>for you</strong><small>WITH CARE</small></div></div>
+          <div class="hero-caption"><strong>Your next favorite is here.</strong><span>01 — NEW SEASON</span></div>
         </div>
-      </div>
-    </dialog>
-
-    <form class="search-wrap" id="search-form" role="search">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <label for="city-search" hidden>Search for a city</label>
-      <input class="search" id="city-search" type="search" placeholder="Search any city..." autocomplete="off" spellcheck="false">
-      <button class="search-button" type="submit" aria-label="Search city">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </form>
-
-    <nav class="quick-cities" aria-label="Popular cities">
-      <span class="quick-label">Try</span>
-      <button class="location-button" id="location-button" type="button">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10.1c0 5.2-7 11-7 11s-7-5.8-7-11a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.8"/></svg>
-        Use my location
-      </button>
-      <button class="quick-city" type="button" data-city="London">London</button>
-      <button class="quick-city" type="button" data-city="New York">New York</button>
-      <button class="quick-city" type="button" data-city="Sydney">Sydney</button>
-    </nav>
-
-    <section class="current-card" aria-label="Current weather">
-      <div class="current-content">
-        <div class="place-line">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10.1c0 5.2-7 11-7 11s-7-5.8-7-11a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.7"/></svg>
-          <span id="city-name">Tokyo, Japan</span>
+      </section>
+      <section class="trust-row" aria-label="Shopping benefits">
+        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg></span><div><strong>Delivery, made easy</strong><small>Arrange it with our team</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.8 3 8 7 10 4-2 7-5.2 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Shop with confidence</strong><small>Real support from our team</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M17 7.5c0-1.6-2-2.7-5-2.7S7 6 7 7.7c0 4.2 10 1.3 10 5.8 0 1.8-2 3.2-5 3.2s-5-1.3-5-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><strong>Clear Ghana cedi prices</strong><small>No surprises at checkout</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19l1.2-4.1A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 10c.6 1.5 1.7 2.6 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><strong>Here when you need us</strong><small>Call or WhatsApp support</small></div></div>
+      </section>
+      <section class="section" id="shop" aria-labelledby="shop-title">
+        <div class="section-heading"><div><p class="eyebrow">The feel-good edit</p><h2 id="shop-title">Find a little lovely.</h2></div><p>Browse our current picks. Tap the plus to add a favorite to your bag.</p></div>
+        <div class="collection-toolbar"><div class="filter-list" id="category-filters" aria-label="Filter products"></div><label class="search-box"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="sr-only">Search products</span><input id="product-search" type="search" placeholder="Find your favorite…" autocomplete="off"></label></div>
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      </section>
+      <section class="section story" id="story" aria-labelledby="story-title">
+        <div class="story-image"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="A joyful, expressive look styled for everyday confidence" loading="lazy"><span class="story-badge">A little more joy, every day ✦</span></div>
+        <div class="story-copy"><p class="eyebrow">A note from Elly</p><h2 id="story-title">Good things should feel good.</h2><p>POSH BY ELLY is about finding the pieces that make an ordinary day feel a little brighter. We bring together lovely finds, practical essentials and a personal touch—so shopping feels simple and special.</p><p>Whether you're treating yourself, shopping for someone you love or building something of your own, we're glad you're here.</p><a class="button" href="#support">Say hello</a></div>
+      </section>
+      <section class="section" id="agents" aria-labelledby="agent-title">
+        <div class="agent-banner"><div><p class="eyebrow">Your next chapter could start here</p><h2 id="agent-title">Share the good stuff. Grow together.</h2><p>Join POSH BY ELLY as a sub-agent. Apply with your details and our team will be in touch. Approved agents get a personal dashboard and referral code.</p></div><button class="button light" id="apply-button" type="button">Become a sub-agent <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      </section>
+      <section class="section" aria-label="Our values">
+        <div class="section-heading"><div><p class="eyebrow">The POSH promise</p><h2>Personal, from the start.</h2></div></div>
+        <div class="values"><article class="value-card"><span>✦</span><h3>Picked with purpose</h3><p>We look for useful, lovely things that bring a little delight to everyday life.</p></article><article class="value-card"><span>♡</span><h3>People come first</h3><p>Friendly help is only a call or message away. We want every question to feel welcome.</p></article><article class="value-card"><span>↗</span><h3>Room to grow</h3><p>Our sub-agent community makes it easier to share great finds and build new connections.</p></article></div>
+      </section>
+      <section class="section" aria-labelledby="faq-title"><div class="section-heading"><div><p class="eyebrow">Good to know</p><h2 id="faq-title">A few quick answers.</h2></div></div>
+        <div class="faq-list">
+          <details><summary>How do I place an order?</summary><p>Add your picks to the shopping bag and enter your delivery details. Orders in this preview are saved on this device and need team confirmation; online payment is not connected yet.</p></details>
+          <details><summary>Which payment methods are available?</summary><p>MTN MoMo, Telecel Cash, AT Money and cards are planned. Payments will only be enabled through a configured, server-verified payment gateway. Never share a Mobile Money PIN or password.</p></details>
+          <details><summary>How do I become a sub-agent?</summary><p>Create an account, submit the application form and wait for an administrator to review it. Agent features are shown only after approval in this local demo.</p></details>
+          <details><summary>How do I ask about delivery?</summary><p>Call or WhatsApp 054 523 8258 to confirm delivery locations, timing and fees before placing an order.</p></details>
         </div>
-        <div class="current-date" id="current-date">Loading local time...</div>
-        <div class="current-main">
-          <div class="temperature" id="temperature" aria-label="Current temperature">22<span class="degree">°</span></div>
-          <div class="condition-wrap">
-            <div class="condition-icon" id="current-icon" aria-hidden="true"></div>
-            <div class="condition" id="current-condition">Partly cloudy</div>
-          </div>
-        </div>
-        <div class="current-bottom">
-          <span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 17.5h9a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.7 1.2 3.4 3.4 0 0 0 1.3 6.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 20-1 1m5-1-1 1m5-1-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><strong id="humidity">Humidity 62%</strong></span>
-          <span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8h12.5a2.5 2.5 0 1 0-2.4-3.2M3 12h17a2.5 2.5 0 1 1-2.4 3.2M3 16h8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><strong id="wind">Wind 13 km/h</strong></span>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="forecast-title">
-      <div class="section-heading">
-        <h2 id="forecast-title">5-day forecast</h2>
-        <span>Coming up</span>
-      </div>
-      <div class="forecast" id="forecast" aria-live="polite"></div>
-    </section>
-    <p class="message" id="message" role="status" aria-live="polite"></p>
-    <footer class="footer">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m0 14v2M5.6 5.6 7 7m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>
-      Weather by Open-Meteo · Location names by BigDataCloud
-    </footer>
+      </section>
+      <section class="section contact-panel" id="support" aria-labelledby="contact-title">
+        <div><p class="eyebrow">We're right here</p><h2 id="contact-title">Let's talk.</h2><p>Questions about a product, your order or joining our agent community? Reach out and a real person from our team can help.</p><div class="contact-links"><a class="button small" href="tel:+233545238258">Call 054 523 8258</a><a class="button small outline" href="https://wa.me/233545238258" target="_blank" rel="noopener noreferrer">WhatsApp us</a></div></div>
+        <form class="contact-form" id="contact-form"><div class="field"><label for="contact-name">Your name</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-phone">Phone number</label><input id="contact-phone" name="phone" type="tel" autocomplete="tel" required></div><div class="field"><label for="contact-message">How can we help?</label><textarea id="contact-message" name="message" required></textarea></div><button class="button small" type="submit">Continue in WhatsApp</button></form>
+      </section>
+    </div>
   </main>
+  <footer class="site-footer"><div class="wrap"><div class="footer-top">
+    <div class="footer-brand"><a class="brand" href="#"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 25V7h9.1a5.6 5.6 0 0 1 0 11.2H12M19 24l6-8 5 8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m22 13 3-4 3 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">POSH BY ELLY<span>GOOD FINDS. GOOD ENERGY.</span></span></a><p>A little more joy in your everyday—and a friendly community to share it with.</p></div>
+    <div><p class="footer-heading">Explore</p><div class="footer-links"><a href="#shop">Shop all</a><a href="#story">Our story</a><a href="#agents">Become a sub-agent</a></div></div>
+    <div><p class="footer-heading">We're here</p><div class="footer-links"><a href="tel:+233545238258">054 523 8258</a><a href="https://wa.me/233545238258" target="_blank" rel="noopener noreferrer">WhatsApp support</a><a href="#support">Send a message</a></div></div>
+    <div><p class="footer-heading">The details</p><div class="footer-links"><a href="#" data-action="legal" data-legal="privacy">Privacy notice</a><a href="#" data-action="legal" data-legal="terms">Terms of use</a><a href="#" data-action="owner">Owner demo tools</a></div></div>
+  </div><div class="footer-bottom"><span>© <span id="year"></span> POSH BY ELLY. Made with care in Ghana.</span><span>Shop safely. Never share your MoMo PIN.</span></div></div></footer>
+  <aside class="demo-note"><strong>LOCAL DEMO</strong> · Data stays in this browser. Sign-in, orders and owner tools are not production-secure or connected to a live service.</aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <dialog id="auth-dialog" aria-labelledby="auth-title"><div class="dialog-head"><div><h2 id="auth-title">Welcome back</h2><p id="auth-subtitle">Sign in to your local demo account.</p></div><button class="close-button" type="button" data-close="auth-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="auth-content"></div></dialog>
+  <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title"><div class="dialog-head"><div><h2 id="cart-title">Your shopping bag</h2><p>A few good things for your day.</p></div><button class="close-button" type="button" data-close="cart-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="cart-content"></div></dialog>
+  <dialog id="checkout-dialog" aria-labelledby="checkout-title"><div class="dialog-head"><div><h2 id="checkout-title">Delivery details</h2><p>We'll confirm delivery and payment with you.</p></div><button class="close-button" type="button" data-close="checkout-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="checkout-content"></div></dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title"><div class="dialog-head"><div><h2 id="account-title">Your account</h2><p>Your demo profile, orders and agent status.</p></div><button class="close-button" type="button" data-close="account-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="account-content"></div></dialog>
+  <dialog id="application-dialog" aria-labelledby="application-title"><div class="dialog-head"><div><h2 id="application-title">Join our community</h2><p>Tell us a little about yourself to apply as a sub-agent.</p></div><button class="close-button" type="button" data-close="application-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="application-content"></div></dialog>
+  <dialog id="admin-dialog" aria-labelledby="admin-title"><div class="dialog-head"><div><h2 id="admin-title">Owner tools</h2><p>Product, application and order controls for this browser demo.</p></div><button class="close-button" type="button" data-close="admin-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="admin-content"></div></dialog>
+  <dialog id="legal-dialog" aria-labelledby="legal-title"><div class="dialog-head"><div><h2 id="legal-title">Privacy notice</h2><p>POSH BY ELLY · Local preview</p></div><button class="close-button" type="button" data-close="legal-dialog" aria-label="Close">&times;</button></div><div class="dialog-body legal-copy" id="legal-content"></div></dialog>
   <script>
     (() => {
-      const $ = (selector) => document.querySelector(selector);
-      const elements = {
-        app: $(".app"),
-        city: $("#city-name"),
-        date: $("#current-date"),
-        temperature: $("#temperature"),
-        condition: $("#current-condition"),
-        icon: $("#current-icon"),
-        humidity: $("#humidity"),
-        wind: $("#wind"),
-        forecast: $("#forecast"),
-        message: $("#message"),
-        source: $("#source-label"),
-        form: $("#search-form"),
-        input: $("#city-search"),
-        locationButton: $("#location-button"),
-        backgroundButton: $("#edit-background"),
-        backgroundDialog: $("#background-dialog"),
-        backgroundFile: $("#background-file"),
-        backgroundFade: $("#background-fade"),
-        backgroundFadeValue: $("#background-fade-value"),
-        backgroundMessage: $("#background-message")
-      };
-      let activeRequest = 0;
-      const backgroundImageKey = "daylight-background-image";
-      const backgroundFadeKey = "daylight-background-fade";
-
-      const fallbackTokyo = {
-        city: "Tokyo",
-        country: "Japan",
-        timezone: "Asia/Tokyo",
-        current: { temperature: 22, feelsLike: 23, humidity: 62, wind: 13, code: 2, isDay: true },
-        forecast: [
-          { dateOffset: 1, high: 23, low: 17, code: 1 },
-          { dateOffset: 2, high: 21, low: 16, code: 2 },
-          { dateOffset: 3, high: 19, low: 15, code: 61 },
-          { dateOffset: 4, high: 22, low: 16, code: 3 },
-          { dateOffset: 5, high: 24, low: 18, code: 0 }
-        ]
-      };
-
-      const conditions = [
-        { codes: [0], label: "Clear sky", kind: "sun" },
-        { codes: [1], label: "Mainly clear", kind: "sun-cloud" },
-        { codes: [2], label: "Partly cloudy", kind: "sun-cloud" },
-        { codes: [3], label: "Overcast", kind: "cloud" },
-        { codes: [45, 48], label: "Foggy", kind: "fog" },
-        { codes: [51, 53, 55, 56, 57], label: "Drizzle", kind: "rain" },
-        { codes: [61, 63, 65, 66, 67, 80, 81, 82], label: "Rain", kind: "rain" },
-        { codes: [71, 73, 75, 77, 85, 86], label: "Snow", kind: "snow" },
-        { codes: [95, 96, 99], label: "Thunderstorm", kind: "storm" }
+      "use strict";
+      const STORAGE_KEY = "push-elly-demo-v1";
+      const fallbackImage = "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80";
+      const seedProducts = [
+        { id: "p-handbag", name: "Everyday mini tote", category: "Accessories", price: 185, stock: 12, tag: "Bestseller", description: "A lightweight carry-all for your everyday plans.", image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-skincare", name: "Soft glow set", category: "Self care", price: 145, stock: 9, tag: "Feel good", description: "A little ritual to make your morning feel special.", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-sunglasses", name: "Sunday sunshine shades", category: "Accessories", price: 120, stock: 16, tag: "New", description: "Your sunny-day finishing touch.", image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-jewelry", name: "Little golden hoops", category: "Jewellery", price: 95, stock: 20, tag: "Easy favorite", description: "Simple, lovely hoops for all the little moments.", image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-pouch", name: "Weekend essentials pouch", category: "Accessories", price: 78, stock: 14, tag: "Just right", description: "A neat home for your everyday little things.", image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-candle", name: "Slow Sunday candle", category: "Home", price: 110, stock: 8, tag: "Cozy pick", description: "Settle into a softer, slower kind of evening.", image: "https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-watch", name: "Everyday classic watch", category: "Accessories", price: 245, stock: 6, tag: "A little luxe", description: "A timeless detail to take you through the day.", image: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=850&q=82", available: true },
+        { id: "p-skincare-mini", name: "Glow-on-the-go balm", category: "Self care", price: 65, stock: 18, tag: "Pocket sized", description: "A handy pick to keep close and feel refreshed.", image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=850&q=82", available: true }
       ];
-
-      function weatherFor(code) {
-        return conditions.find((item) => item.codes.includes(code)) || { label: "Variable conditions", kind: "cloud" };
-      }
-
-      function setBackgroundMessage(message, isError = false) {
-        elements.backgroundMessage.textContent = message;
-        elements.backgroundMessage.classList.toggle("error", isError);
-      }
-
-      function applyBackgroundFade(value) {
-        const fade = Math.max(0, Math.min(80, Number(value)));
-        document.documentElement.style.setProperty("--background-fade", `${fade}%`);
-        elements.backgroundFade.value = String(fade);
-        elements.backgroundFadeValue.textContent = `${fade}%`;
-      }
-
-      function restoreBackgroundPreferences() {
+      const defaultState = { products: seedProducts, accounts: [], applications: [], orders: [], cart: [], currentUserId: null, referrals: [] };
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      const safeImage = (value) => /^(https:\/\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(String(value || "")) ? value : fallbackImage;
+      const money = (value) => new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 2 }).format(Number(value) || 0);
+      const makeId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      const readState = () => {
         try {
-          const image = localStorage.getItem(backgroundImageKey);
-          if (image && /^data:image\/(?:jpeg|png|webp);base64,/.test(image)) {
-            document.documentElement.style.setProperty("--background-art", `url("${image}")`);
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!parsed || typeof parsed !== "object") return structuredClone(defaultState);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            products: Array.isArray(parsed.products) ? parsed.products : structuredClone(seedProducts),
+            accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+            applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+            referrals: Array.isArray(parsed.referrals) ? parsed.referrals : []
+          };
+        } catch (error) {
+          console.error("Could not read the local demo data:", error);
+          return structuredClone(defaultState);
+        }
+      };
+      let state = readState();
+      let activeCategory = "All";
+      let adminTab = "products";
+      let toastTimer;
+      const saveState = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+        catch (error) { console.error("Could not save local demo data:", error); toast("This browser could not save the change. Check available storage."); return false; }
+      };
+      const currentUser = () => state.accounts.find((account) => account.id === state.currentUserId) || null;
+      const toast = (message) => {
+        const node = $("#toast"); node.textContent = message; node.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove("show"), 2800);
+      };
+      const openDialog = (id) => {
+        const dialog = document.getElementById(id);
+        if (!dialog) return;
+        $$("dialog[open]").forEach((open) => { if (open !== dialog) open.close(); });
+        if (!dialog.open) dialog.showModal();
+        document.body.classList.add("dialog-open");
+      };
+      const closeDialog = (id) => { const dialog = document.getElementById(id); if (dialog?.open) dialog.close(); };
+      $$("dialog").forEach((dialog) => {
+        dialog.addEventListener("close", () => { if (!$("dialog[open]")) document.body.classList.remove("dialog-open"); });
+        dialog.addEventListener("cancel", () => document.body.classList.remove("dialog-open"));
+        dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+        dialog.addEventListener("close", () => { if ($("dialog[open]")) document.body.classList.add("dialog-open"); });
+      });
+      const itemFor = (id) => state.products.find((product) => product.id === id);
+      const cartCount = () => state.cart.reduce((sum, item) => sum + item.quantity, 0);
+      const cartTotal = () => state.cart.reduce((sum, item) => sum + (itemFor(item.productId)?.price || 0) * item.quantity, 0);
+      const updateCartCount = () => { $("#cart-count").textContent = cartCount(); };
+      const renderProducts = () => {
+        const allCategories = ["All", ...new Set(state.products.map((item) => item.category).filter(Boolean))];
+        $("#category-filters").innerHTML = allCategories.map((category) => `<button class="filter-chip${activeCategory === category ? " active" : ""}" type="button" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("");
+        const searchTerm = $("#product-search").value.trim().toLowerCase();
+        const products = state.products.filter((item) => item.available !== false && Number(item.stock) > 0)
+          .filter((item) => activeCategory === "All" || item.category === activeCategory)
+          .filter((item) => `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(searchTerm));
+        $("#product-grid").innerHTML = products.length ? products.map((item) => `
+          <article class="product-card">
+            <div class="product-image"><img src="${escapeHtml(safeImage(item.image))}" alt="${escapeHtml(item.name)}" loading="lazy"><span class="product-tag">${escapeHtml(item.tag || item.category)}</span><button class="add-button" type="button" data-action="add-cart" data-id="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to bag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
+            <div class="product-meta"><div><h3 class="product-name">${escapeHtml(item.name)}</h3><p class="product-category">${escapeHtml(item.category)}</p></div><span class="product-price">${money(item.price)}</span></div>
+          </article>`).join("") : `<p class="empty-products">Nothing in this collection just yet. Try another category or search.</p>`;
+      };
+      const addToCart = (id) => {
+        const product = itemFor(id);
+        if (!product || product.available === false || product.stock < 1) return toast("That item is not available right now.");
+        const existing = state.cart.find((item) => item.productId === id);
+        if (existing) {
+          if (existing.quantity >= product.stock) return toast("That's all the available stock for this item.");
+          existing.quantity += 1;
+        } else state.cart.push({ productId: id, quantity: 1 });
+        if (saveState()) { updateCartCount(); renderCart(); toast("Added to your shopping bag."); }
+      };
+      const renderCart = () => {
+        updateCartCount();
+        const host = $("#cart-content");
+        if (!state.cart.length) {
+          host.innerHTML = `<div class="cart-empty">Your bag is waiting for something lovely.<br><button class="button small" type="button" data-action="continue-shopping">Explore the shop</button></div>`;
+          return;
+        }
+        host.innerHTML = `<div class="cart-items">${state.cart.map((entry) => {
+          const product = itemFor(entry.productId);
+          if (!product) return "";
+          return `<div class="cart-item"><img src="${escapeHtml(safeImage(product.image))}" alt=""><div><strong>${escapeHtml(product.name)}</strong><small>${money(product.price)} each</small><div class="quantity"><button type="button" data-action="quantity" data-id="${escapeHtml(product.id)}" data-delta="-1" aria-label="Remove one ${escapeHtml(product.name)}">−</button><span>${entry.quantity}</span><button type="button" data-action="quantity" data-id="${escapeHtml(product.id)}" data-delta="1" aria-label="Add one ${escapeHtml(product.name)}">+</button></div></div><strong>${money(product.price * entry.quantity)}</strong></div>`;
+        }).join("")}</div><div class="cart-total"><span>Subtotal</span><span>${money(cartTotal())}</span></div><p class="payment-note">Delivery fees and timing are confirmed by our team. <strong>No payment is collected here.</strong></p><button class="button" style="width:100%;margin-top:14px" type="button" data-action="checkout">Continue to delivery details</button>`;
+      };
+      const changeQuantity = (id, delta) => {
+        const entry = state.cart.find((item) => item.productId === id);
+        const product = itemFor(id);
+        if (!entry || !product) return;
+        if (delta > 0 && entry.quantity >= product.stock) return toast("That's all the available stock for this item.");
+        entry.quantity += delta;
+        if (entry.quantity <= 0) state.cart = state.cart.filter((item) => item.productId !== id);
+        saveState(); renderCart();
+      };
+      const authForm = (mode = "login", message = "") => {
+        const signup = mode === "signup";
+        $("#auth-title").textContent = signup ? "Create your account" : "Welcome back";
+        $("#auth-subtitle").textContent = signup ? "A few details and you're all set." : "Sign in to your local demo account.";
+        $("#auth-content").innerHTML = `<form id="auth-form" data-mode="${mode}">
+          ${signup ? `<div class="field"><label for="auth-name">Full name</label><input id="auth-name" name="name" autocomplete="name" required maxlength="80"></div>` : ""}
+          <div class="field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="180"></div>
+          ${signup ? `<div class="field"><label for="auth-phone">Phone number</label><input id="auth-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></div>` : ""}
+          <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8" required><small class="field-help">${signup ? "Use at least 8 characters. Password handling here is only for this browser demo." : "This demo only recognizes accounts created in this browser."}</small></div>
+          <p class="form-error">${escapeHtml(message)}</p><button class="button" type="submit" style="width:100%">${signup ? "Create demo account" : "Sign in"}</button>
+          <p class="dialog-switch">${signup ? "Already registered?" : "New around here?"} <button class="text-button" type="button" data-action="${signup ? "show-login" : "show-signup"}">${signup ? "Sign in" : "Create an account"}</button></p>
+          ${!signup ? `<p class="subtle" style="margin-top:15px;text-align:center">Forgot your password? This demo has no email/SMS service to reset it. Contact support, or create a new demo account.</p>` : ""}
+        </form>`;
+      };
+      const bytesToBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+      const makePasswordRecord = async (password, salt = crypto.getRandomValues(new Uint8Array(16))) => {
+        if (!crypto?.subtle) throw new Error("Secure browser cryptography is unavailable. Open this site on localhost or HTTPS.");
+        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+        const hash = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" }, key, 256);
+        return { salt: bytesToBase64(salt), hash: bytesToBase64(hash) };
+      };
+      const decodeBase64 = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+      const authSubmit = async (form) => {
+        const mode = form.dataset.mode;
+        const submit = $('button[type="submit"]', form);
+        const message = $(".form-error", form);
+        const data = new FormData(form);
+        const email = String(data.get("email") || "").trim().toLowerCase();
+        const password = String(data.get("password") || "");
+        message.textContent = "";
+        submit.disabled = true;
+        try {
+          if (mode === "signup") {
+            if (state.accounts.some((account) => account.email === email)) throw new Error("An account with that email already exists in this browser.");
+            const passwordRecord = await makePasswordRecord(password);
+            const account = { id: makeId("customer"), name: String(data.get("name") || "").trim(), email, phone: String(data.get("phone") || "").trim(), passwordSalt: passwordRecord.salt, passwordHash: passwordRecord.hash, role: "customer", agentStatus: null, createdAt: new Date().toISOString() };
+            if (!account.name || !account.phone) throw new Error("Enter your name and phone number.");
+            state.accounts.push(account); state.currentUserId = account.id;
+          } else {
+            const account = state.accounts.find((item) => item.email === email);
+            if (!account) throw new Error("No matching account exists in this browser. Create a demo account first.");
+            const check = await makePasswordRecord(password, decodeBase64(account.passwordSalt));
+            if (check.hash !== account.passwordHash) throw new Error("That email and password don't match.");
+            state.currentUserId = account.id;
           }
-          const savedFade = localStorage.getItem(backgroundFadeKey);
-          if (savedFade !== null && Number.isFinite(Number(savedFade))) applyBackgroundFade(savedFade);
-        } catch (error) {
-          console.error("Could not restore saved background preferences:", error);
-        }
-      }
-
-      function saveBackgroundPreference(key, value) {
-        try {
-          localStorage.setItem(key, value);
-          return true;
-        } catch (error) {
-          console.error("Could not save background preference:", error);
-          return false;
-        }
-      }
-
-      function chooseBackgroundImage(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          setBackgroundMessage("Choose a JPG, PNG, or WebP image.", true);
-          event.target.value = "";
-          return;
-        }
-        if (file.size > 1_500_000) {
-          setBackgroundMessage("This image is over 1.5 MB. Choose a smaller image.", true);
-          event.target.value = "";
-          return;
-        }
-
+          saveState(); closeDialog("auth-dialog"); toast(mode === "signup" ? "Your local demo account is ready." : "You're signed in.");
+          if (window.pendingCheckout) { window.pendingCheckout = false; beginCheckout(); }
+          else renderAccount();
+        } catch (error) { message.textContent = error.message || "We couldn't complete that request."; }
+        finally { submit.disabled = false; }
+      };
+      const showAuth = (mode = "login") => { authForm(mode); openDialog("auth-dialog"); };
+      const renderAccount = () => {
+        const user = currentUser();
+        if (!user) { showAuth(); return; }
+        const myOrders = state.orders.filter((order) => order.accountId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        const application = state.applications.find((item) => item.accountId === user.id);
+        const agentOrders = state.orders.filter((order) => order.referredBy === user.id);
+        const recordedCommission = agentOrders.reduce((sum, order) => sum + (Number(order.commissionAmount) || 0), 0);
+        const unpaidCommission = agentOrders.filter((order) => !order.commissionPaid).reduce((sum, order) => sum + (Number(order.commissionAmount) || 0), 0);
+        $("#account-content").innerHTML = `<div class="account-card"><span class="account-avatar">${escapeHtml((user.name || "?").slice(0, 1).toUpperCase())}</span><div><strong>${escapeHtml(user.name)}</strong><small>${escapeHtml(user.email)} · ${escapeHtml(user.phone)}</small></div></div>
+          <button class="button small outline" type="button" data-action="signout">Sign out</button>
+          ${user.role === "agent" ? `<h3 class="account-section-title">Your sub-agent dashboard</h3><div class="payment-note"><strong>Agent ID:</strong> ${escapeHtml(user.agentId || "Assigned on approval")}<br><strong>Referral code:</strong> ${escapeHtml(user.referralCode || "Pending")}<br><strong>Referral link:</strong> ${escapeHtml(location.origin + location.pathname + "?ref=" + (user.referralCode || ""))}<br><strong>Referred demo orders:</strong> ${agentOrders.length} · <strong>Sales:</strong> ${money(agentOrders.reduce((sum, order) => sum + order.total, 0))}<br><strong>Commission recorded:</strong> ${money(recordedCommission)} · <strong>Unmarked:</strong> ${money(unpaidCommission)}<br>Commissions are entered by the owner in this demo; this is not a payout record or payment. Referral attribution requires a server-side implementation for real sales.</div>
+            <h4 class="account-section-title">Assigned agent prices</h4><div class="payment-note">${state.products.filter((product) => product.available !== false).map((product) => `${escapeHtml(product.name)} — ${Number(product.agentPrice) > 0 ? money(product.agentPrice) : "Price not assigned"}`).join("<br>") || "No products assigned yet."}</div>
+            <h4 class="account-section-title">Referred orders</h4>${agentOrders.length ? agentOrders.map((order) => `<article class="order-card"><div class="order-card-top"><span>Order ${escapeHtml(order.id.slice(-7).toUpperCase())}</span><span>${money(order.total)}</span></div><p>${escapeHtml(order.status)} · Commission: ${order.commissionAmount == null ? "Not recorded" : money(order.commissionAmount)} · ${order.commissionPaid ? "Marked paid in demo" : "Unmarked"}</p></article>`).join("") : `<p class="subtle">No orders have been attributed to your referral code in this browser.</p>`}` : ""}
+          ${user.agentStatus === "pending" ? `<h3 class="account-section-title">Sub-agent application</h3><p class="subtle">Your application is awaiting review. We'll follow up using the contact details you provided.</p>` : ""}
+          ${user.agentStatus === "rejected" ? `<h3 class="account-section-title">Application status</h3><p class="subtle">Your application was not approved in this demo. Contact our team if you have questions.</p>` : ""}
+          <h3 class="account-section-title">Your order history</h3>${myOrders.length ? myOrders.map((order) => `<article class="order-card"><div class="order-card-top"><span>Order ${escapeHtml(order.id.slice(-7).toUpperCase())}</span><span>${money(order.total)}</span></div><p><span class="status ${order.status === "Pending confirmation" ? "pending" : ""}">${escapeHtml(order.status)}</span> · ${new Date(order.createdAt).toLocaleDateString()}<br>${order.items.map((item) => `${escapeHtml(item.name)} × ${item.quantity}`).join(", ")}<br>Payment: ${escapeHtml(order.paymentMethod)} (not collected)</p></article>`).join("") : `<p class="subtle">No orders yet. Your demo orders will appear here.</p>`}
+          ${application ? "" : user.agentStatus !== "agent" ? `<div style="margin-top:17px"><button class="button small" type="button" data-action="apply">Apply to become a sub-agent</button></div>` : ""}`;
+        openDialog("account-dialog");
+      };
+      const applyForm = (message = "") => {
+        const user = currentUser();
+        if (!user) { closeDialog("application-dialog"); showAuth("signup"); return; }
+        if (user.agentStatus === "agent") return toast("Your sub-agent dashboard is in your account.");
+        const existing = state.applications.find((item) => item.accountId === user.id);
+        if (existing) return toast(existing.status === "pending" ? "Your application is already awaiting review." : "An application has already been submitted for this account.");
+        $("#application-content").innerHTML = `<form id="application-form"><div class="form-row"><div class="field"><label for="agent-name">Full name</label><input id="agent-name" name="name" value="${escapeHtml(user.name)}" required maxlength="80"></div><div class="field"><label for="agent-phone">Phone number</label><input id="agent-phone" name="phone" type="tel" value="${escapeHtml(user.phone)}" required maxlength="30"></div></div><div class="field"><label for="agent-email">Email address</label><input id="agent-email" name="email" type="email" value="${escapeHtml(user.email)}" required maxlength="180"></div><div class="field"><label for="agent-location">Town / region</label><input id="agent-location" name="location" autocomplete="address-level2" required maxlength="100" placeholder="e.g. Accra, Greater Accra"></div><p class="form-error">${escapeHtml(message)}</p><p class="subtle">Your details are stored only in this browser demo and are not sent to POSH BY ELLY.</p><button class="button" type="submit">Submit application</button></form>`;
+        openDialog("application-dialog");
+      };
+      const beginCheckout = () => {
+        if (!state.cart.length) return toast("Add something to your bag before checkout.");
+        if (!currentUser()) { window.pendingCheckout = true; showAuth("login"); toast("Sign in to continue to delivery details."); return; }
+        const user = currentUser();
+        $("#checkout-content").innerHTML = `<form id="checkout-form">
+          <div class="form-row"><div class="field"><label for="delivery-name">Recipient name</label><input id="delivery-name" name="name" autocomplete="name" value="${escapeHtml(user.name)}" required maxlength="80"></div><div class="field"><label for="delivery-phone">Phone number</label><input id="delivery-phone" name="phone" type="tel" autocomplete="tel" value="${escapeHtml(user.phone)}" required maxlength="30"></div></div>
+          <div class="field"><label for="delivery-location">Delivery address / town</label><textarea id="delivery-location" name="location" autocomplete="street-address" required maxlength="350" placeholder="Enter your town and delivery directions"></textarea></div>
+          <div class="field"><label for="payment-method">Preferred payment method</label><select id="payment-method" name="payment" required><option value="">Choose an option</option><option>MTN Mobile Money</option><option>Telecel Cash</option><option>AT Money</option><option>Bank card</option><option>Discuss with support</option></select><small class="field-help">This is a preference only. No payment is processed or requested in this preview.</small></div>
+          <div class="payment-note"><strong>Order total: ${money(cartTotal())}</strong><br>Delivery cost is confirmed separately. Never share a Mobile Money PIN or password. A real gateway checkout is not configured.</div>
+          <p class="form-error"></p><button class="button" style="width:100%;margin-top:14px" type="submit">Place demo order — payment pending</button>
+        </form>`;
+        openDialog("checkout-dialog");
+      };
+      const renderAdmin = () => {
+        const host = $("#admin-content");
+        host.innerHTML = `<div class="admin-warning"><strong>Local demo only.</strong> These controls have no login protection and change data in this browser. Do not expose this version to customers or enter real customer information.</div>
+          <div class="admin-tabs"><button type="button" data-admin-tab="products" class="${adminTab === "products" ? "active" : ""}">Products</button><button type="button" data-admin-tab="applications" class="${adminTab === "applications" ? "active" : ""}">Applications (${state.applications.length})</button><button type="button" data-admin-tab="orders" class="${adminTab === "orders" ? "active" : ""}">Orders (${state.orders.length})</button><button type="button" data-admin-tab="customers" class="${adminTab === "customers" ? "active" : ""}">Customers (${state.accounts.length})</button><button type="button" data-admin-tab="announcements" class="${adminTab === "announcements" ? "active" : ""}">Notes</button></div><div class="admin-panel">${adminContent()}</div>`;
+      };
+      const adminContent = () => {
+        if (adminTab === "products") return `<button class="button small" type="button" data-action="edit-product">Add a product</button><p class="subtle" style="margin:10px 0">Product updates are stored in this browser only. For uploads, select an image up to 800 KB.</p><table class="data-table"><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${state.products.map((p) => `<tr><td>${escapeHtml(p.name)}<br><small>${escapeHtml(p.category)} · ${p.available === false ? "Hidden" : "Visible"}</small></td><td>${money(p.price)}</td><td>${p.stock}</td><td><button class="button small outline" type="button" data-action="edit-product" data-id="${escapeHtml(p.id)}">Edit</button> <button class="button small outline" type="button" data-action="delete-product" data-id="${escapeHtml(p.id)}">Delete</button></td></tr>`).join("")}</tbody></table>`;
+        if (adminTab === "applications") return state.applications.length ? `<table class="data-table"><thead><tr><th>Applicant</th><th>Location</th><th>Status</th><th>Review</th></tr></thead><tbody>${state.applications.map((a) => `<tr><td>${escapeHtml(a.name)}<br>${escapeHtml(a.phone)}<br>${escapeHtml(a.email)}</td><td>${escapeHtml(a.location)}</td><td><span class="status ${a.status === "pending" ? "pending" : a.status === "rejected" ? "rejected" : ""}">${escapeHtml(a.status)}</span></td><td>${a.status === "pending" ? `<button class="button small" type="button" data-action="review-app" data-id="${escapeHtml(a.id)}" data-status="approved">Approve</button><br><br><button class="button small outline" type="button" data-action="review-app" data-id="${escapeHtml(a.id)}" data-status="rejected">Decline</button>` : "—"}</td></tr>`).join("")}</tbody></table>` : `<p class="subtle">No applications yet.</p>`;
+        if (adminTab === "orders") return state.orders.length ? `<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Order</th><th>Customer / delivery</th><th>Total</th><th>Status</th><th>Agent commission</th></tr></thead><tbody>${state.orders.map((o) => { const agent = state.accounts.find((account) => account.id === o.referredBy); return `<tr><td>${escapeHtml(o.id.slice(-7).toUpperCase())}<br>${new Date(o.createdAt).toLocaleDateString()}</td><td>${escapeHtml(o.name)}<br>${escapeHtml(o.phone)}<br>${escapeHtml(o.location)}</td><td>${money(o.total)}<br>${escapeHtml(o.paymentMethod)}</td><td><span class="status pending">${escapeHtml(o.status)}</span><br><button class="button small outline" style="margin-top:7px" type="button" data-action="confirm-order" data-id="${escapeHtml(o.id)}">Mark contacted</button></td><td>${agent ? `${escapeHtml(agent.name)}<br><input name="commissionAmount" type="number" min="0" step="0.01" value="${o.commissionAmount == null ? "" : escapeHtml(o.commissionAmount)}" aria-label="Commission for order ${escapeHtml(o.id)}" style="width:95px;min-height:29px;margin:5px 0;padding:4px;border:1px solid var(--line);border-radius:6px"><br><button class="button small outline" type="button" data-action="save-commission" data-id="${escapeHtml(o.id)}">Save amount</button> ${o.commissionAmount != null && !o.commissionPaid ? `<button class="button small outline" type="button" data-action="mark-commission-paid" data-id="${escapeHtml(o.id)}">Mark paid</button>` : ""}<br><small>${o.commissionPaid ? "Marked paid in demo" : o.commissionAmount == null ? "Not recorded" : "Unmarked in demo"}</small>` : "—"}</td></tr>`; }).join("")}</tbody></table></div><p class="subtle">Commission amounts and paid flags are owner-entered demo records only; no transfer is verified or made.</p>` : `<p class="subtle">No orders yet.</p>`;
+        if (adminTab === "customers") return state.accounts.length ? `<table class="data-table"><thead><tr><th>Name</th><th>Contact</th><th>Account</th></tr></thead><tbody>${state.accounts.map((u) => `<tr><td>${escapeHtml(u.name)}</td><td>${escapeHtml(u.email)}<br>${escapeHtml(u.phone)}</td><td>${escapeHtml(u.role)}${u.agentStatus ? ` · ${escapeHtml(u.agentStatus)}` : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="subtle">No demo accounts yet.</p>`;
+        return `<div class="payment-note"><strong>Announcements</strong><br>Customer announcements need a server-side publishing and delivery service. No live announcements are sent from this browser demo.<br><br><strong>Payments</strong><br>To accept Ghana mobile money or cards, configure a Paystack account and server-side secret, hosted checkout initialization, webhook signature validation, and payment verification. Do not request PINs.</div>`;
+      };
+      const productForm = (id = "") => {
+        const product = itemFor(id) || { name: "", category: "Accessories", price: "", agentPrice: "", stock: 1, tag: "", description: "", image: "", available: true };
+        $("#admin-content").innerHTML = `<div class="admin-warning">Changes are saved only in this browser. Uploaded pictures are stored locally and aren't shared with customers.</div><form id="product-form" data-id="${escapeHtml(id)}"><div class="field"><label for="product-name">Product name</label><input id="product-name" name="name" required maxlength="80" value="${escapeHtml(product.name)}"></div><div class="form-row"><div class="field"><label for="product-category">Category</label><input id="product-category" name="category" required maxlength="40" value="${escapeHtml(product.category)}"></div><div class="field"><label for="product-tag">Short label</label><input id="product-tag" name="tag" maxlength="30" value="${escapeHtml(product.tag)}"></div></div><div class="form-row"><div class="field"><label for="product-price">Customer price (GHS)</label><input id="product-price" name="price" type="number" min="0.01" step="0.01" required value="${escapeHtml(product.price)}"></div><div class="field"><label for="product-agent-price">Sub-agent price (GHS, optional)</label><input id="product-agent-price" name="agentPrice" type="number" min="0.01" step="0.01" value="${escapeHtml(product.agentPrice ?? "")}"></div></div><div class="field"><label for="product-stock">Stock quantity</label><input id="product-stock" name="stock" type="number" min="0" step="1" required value="${escapeHtml(product.stock)}"></div><div class="field"><label for="product-description">Description</label><textarea id="product-description" name="description" maxlength="350">${escapeHtml(product.description)}</textarea></div><div class="field"><label for="product-image-url">Product image URL (HTTPS)</label><input id="product-image-url" name="image" type="url" value="${escapeHtml(product.image?.startsWith("data:") ? "" : product.image)}" placeholder="https://…"><small class="field-help">Or select an image under 800 KB. Use photos you own or have permission to publish.</small><input id="product-file" type="file" accept="image/jpeg,image/png,image/webp"></div><label style="display:flex;align-items:center;gap:8px;margin:10px 0 16px;font-size:10px"><input name="available" type="checkbox" ${product.available === false ? "" : "checked"}> Available in the shop</label><p class="form-error"></p><div style="display:flex;gap:8px"><button class="button small" type="submit">Save product</button><button class="button small outline" type="button" data-admin-tab="products">Cancel</button></div></form>`;
+      };
+      const fileAsDataUrl = (file) => new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error("Choose a JPG, PNG or WebP image."));
+        if (file.size > 800 * 1024) return reject(new Error("Please choose an image smaller than 800 KB."));
         const reader = new FileReader();
-        reader.addEventListener("load", () => {
-          if (typeof reader.result !== "string") {
-            setBackgroundMessage("The selected image couldn't be read.", true);
-            return;
-          }
-          document.documentElement.style.setProperty("--background-art", `url("${reader.result}")`);
-          if (saveBackgroundPreference(backgroundImageKey, reader.result)) {
-            setBackgroundMessage("Background saved on this device.");
-          } else {
-            setBackgroundMessage("Preview applied, but it couldn't be saved on this device.", true);
-          }
-          event.target.value = "";
-        });
-        reader.addEventListener("error", () => {
-          setBackgroundMessage("The selected image couldn't be read.", true);
-          event.target.value = "";
-        });
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("We couldn't read that image."));
         reader.readAsDataURL(file);
-      }
-
-      function resetBackground() {
-        document.documentElement.style.removeProperty("--background-art");
-        applyBackgroundFade(48);
-        try {
-          localStorage.removeItem(backgroundImageKey);
-          localStorage.removeItem(backgroundFadeKey);
-          setBackgroundMessage("Default background restored.");
-        } catch (error) {
-          console.error("Could not reset saved background preferences:", error);
-          setBackgroundMessage("Preview reset, but the saved settings couldn't be cleared.", true);
-        }
-        elements.backgroundFile.value = "";
-      }
-
-      function icon(kind, size = "small") {
-        const sun = '<circle cx="16" cy="15" r="5.1" fill="#F6BD55"/><g stroke="#F6BD55" stroke-width="1.5" stroke-linecap="round"><path d="M16 5.8v2M16 22v2M6.8 15H4.7m22.6 0h-2.1M9.5 8.5 8 7m16 16-1.5-1.5M22.5 8.5 24 7m-16 16 1.5-1.5"/></g>';
-        const cloud = '<path d="M10.1 24h12.1a5.6 5.6 0 0 0 .5-11.2A7.8 7.8 0 0 0 7.9 14.5 4.7 4.7 0 0 0 10.1 24Z" fill="#F7FBFF" stroke="#D8E9F7" stroke-width="1.25" stroke-linejoin="round"/>';
-        let contents = "";
-
-        if (kind === "sun") {
-          contents = '<circle cx="16" cy="16" r="7" fill="#F8C65E"/><g stroke="#FFE4A1" stroke-width="2" stroke-linecap="round"><path d="M16 3v3m0 20v-3M3 16h3m20 0h-3M6.8 6.8l2.1 2.1m14.2 14.2-2.1-2.1m0-14.2 2.1-2.1M6.8 25.2l2.1-2.1"/></g>';
-        } else if (kind === "sun-cloud") {
-          contents = sun + '<path d="M10.2 25h11.3a5.1 5.1 0 0 0 .4-10.2 7.2 7.2 0 0 0-13.6 1.5A4.4 4.4 0 0 0 10.2 25Z" fill="#F7FBFF" stroke="#D8E9F7" stroke-width="1.2" stroke-linejoin="round"/>';
-        } else if (kind === "cloud") {
-          contents = '<path d="M9.2 25h13a6.1 6.1 0 0 0 .5-12.2A8.3 8.3 0 0 0 6.8 14.4 5.2 5.2 0 0 0 9.2 25Z" fill="#F7FBFF" stroke="#D8E9F7" stroke-width="1.4" stroke-linejoin="round"/>';
-        } else if (kind === "rain") {
-          contents = cloud + '<g stroke="#79C8F6" stroke-width="2" stroke-linecap="round"><path d="m12 27-1.4 3m7-3-1.4 3m7-3-1.4 3"/></g>';
-        } else if (kind === "snow") {
-          contents = cloud + '<g fill="#BDE8FF"><circle cx="11" cy="29" r="1.4"/><circle cx="18" cy="29" r="1.4"/><circle cx="25" cy="29" r="1.4"/></g>';
-        } else if (kind === "storm") {
-          contents = cloud + '<path d="m18 22-4 7h4l-1 5 6-8h-4l2-4" fill="#F6C45C" stroke="#E8AB37" stroke-width=".8" stroke-linejoin="round"/>';
+      });
+      const legalContent = (which) => {
+        if (which === "terms") {
+          $("#legal-title").textContent = "Terms of use";
+          $("#legal-content").innerHTML = `<p><strong>Preview only · updated ${new Date().toLocaleDateString()}</strong></p><p>This website is a browser-based demonstration. It is not a live online shop. Product details, availability, prices and orders shown here are sample/local data and are not confirmed sales or offers.</p><h3>Orders and payment</h3><p>Submitting a demo order does not make a payment or guarantee fulfillment. Contact POSH BY ELLY on 054 523 8258 to check real product availability, delivery fees and payment arrangements. No Mobile Money PINs or passwords should ever be shared.</p><h3>Agent applications</h3><p>Applications and approvals shown in this preview remain on the device used to access it. They are not received or reviewed by the business.</p><h3>Before commercial launch</h3><p>Production use requires a secure backend, verified business terms, privacy and consumer-protection review, configured payment provider, operational delivery and support processes, and administrator access controls.</p>`;
         } else {
-          contents = cloud + '<g stroke="#DFE9F2" stroke-width="1.5" stroke-linecap="round"><path d="M7 28h20M10 31h15"/></g>';
+          $("#legal-title").textContent = "Privacy notice";
+          $("#legal-content").innerHTML = `<p><strong>Preview only · updated ${new Date().toLocaleDateString()}</strong></p><p>This browser-only prototype saves demo account details, a password-derived verifier, products, applications and orders in this browser's local storage. This data is not sent to POSH BY ELLY or a server, and may be visible to anyone with access to this browser or its developer tools. Do not enter real passwords, payment details or sensitive personal information.</p><h3>Payments</h3><p>This site does not collect or process payments. Never provide a Mobile Money PIN, password or card security code to a person or this demo.</p><h3>Production privacy</h3><p>Before launch, the business must publish a reviewed privacy notice explaining the real data controller, lawful purposes, retention, processors, security, user rights and Ghana Data Protection Act compliance; implement server-side access controls and data retention; and provide a contact for privacy requests.</p><h3>Contact</h3><p>For general questions, call POSH BY ELLY at 054 523 8258. This demo cannot receive privacy requests because its form data is not transmitted.</p>`;
         }
-
-        const viewBox = size === "large" ? "0 0 32 36" : "0 0 32 36";
-        return `<svg viewBox="${viewBox}" fill="none" xmlns="http://www.w3.org/2000/svg">${contents}</svg>`;
-      }
-
-      function localDate(date, timezone, options) {
-        return new Intl.DateTimeFormat("en-US", { timeZone: timezone, ...options }).format(date);
-      }
-
-      function fallbackDate(offset) {
-        const date = new Date();
-        date.setDate(date.getDate() + offset);
-        return date;
-      }
-
-      function render(data, isFallback) {
-        const current = data.current;
-        const currentWeather = weatherFor(current.code);
-        const now = new Date();
-        elements.city.textContent = data.placeName || [data.city, data.country].filter(Boolean).join(", ");
-        elements.date.textContent = localDate(now, data.timezone, { weekday: "long", month: "long", day: "numeric" });
-        elements.temperature.innerHTML = `${Math.round(current.temperature)}<span class="degree">°</span>`;
-        elements.temperature.setAttribute("aria-label", `Current temperature ${Math.round(current.temperature)} degrees Celsius`);
-        elements.condition.textContent = currentWeather.label;
-        elements.icon.innerHTML = icon(currentWeather.kind, "large");
-        elements.humidity.textContent = `Humidity ${Math.round(current.humidity)}%`;
-        elements.wind.textContent = `Wind ${Math.round(current.wind)} km/h`;
-        elements.source.textContent = isFallback ? "Sample weather" : "Live weather";
-
-        elements.forecast.innerHTML = data.forecast.map((day) => {
-          const date = day.date ? new Date(`${day.date}T12:00:00`) : fallbackDate(day.dateOffset);
-          const label = localDate(date, data.timezone, { weekday: "short" });
-          const weather = weatherFor(day.code);
-          return `<article class="forecast-card" aria-label="${label}: ${weather.label}, high ${Math.round(day.high)} degrees, low ${Math.round(day.low)} degrees">
-            <span class="forecast-day">${label}</span>
-            <span class="forecast-icon" aria-hidden="true">${icon(weather.kind)}</span>
-            <span class="forecast-condition">${weather.label}</span>
-            <span class="forecast-temps"><span>${Math.round(day.high)}°</span><span class="low">${Math.round(day.low)}°</span></span>
-          </article>`;
-        }).join("");
-      }
-
-      async function getWeatherAt(latitude, longitude, place) {
-        const forecastUrl = new URL("https://api.open-meteo.com/v1/forecast");
-        forecastUrl.search = new URLSearchParams({
-          latitude: String(latitude),
-          longitude: String(longitude),
-          current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m",
-          daily: "weather_code,temperature_2m_max,temperature_2m_min",
-          temperature_unit: "celsius",
-          wind_speed_unit: "kmh",
-          forecast_days: "6",
-          timezone: "auto"
-        });
-        const response = await fetch(forecastUrl);
-        if (!response.ok) throw new Error("Weather data is unavailable right now.");
-        const result = await response.json();
-        const daily = result.daily;
-        const today = result.current.time.slice(0, 10);
-        const forecast = daily.time.map((date, index) => ({
-          date,
-          high: daily.temperature_2m_max[index],
-          low: daily.temperature_2m_min[index],
-          code: daily.weather_code[index]
-        })).filter((day) => day.date > today).slice(0, 5);
-
-        if (forecast.length < 5) throw new Error("The forecast service returned incomplete data.");
-        return {
-          city: place.name || "",
-          country: place.country || place.country_code || "",
-          placeName: place.placeName || "",
-          timezone: result.timezone || place.timezone || "UTC",
-          current: {
-            temperature: result.current.temperature_2m,
-            feelsLike: result.current.apparent_temperature,
-            humidity: result.current.relative_humidity_2m,
-            wind: result.current.wind_speed_10m,
-            code: result.current.weather_code,
-            isDay: result.current.is_day === 1
-          },
-          forecast
-        };
-      }
-
-      async function getWeather(city) {
-        const geocodingUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
-        geocodingUrl.search = new URLSearchParams({ name: city, count: "1", language: "en", format: "json" });
-        const geocodingResponse = await fetch(geocodingUrl);
-        if (!geocodingResponse.ok) throw new Error("City search is unavailable right now.");
-        const geocoding = await geocodingResponse.json();
-        const place = geocoding.results && geocoding.results[0];
-        if (!place) throw new Error(`Couldn't find “${city}”. Try another city name.`);
-        return getWeatherAt(place.latitude, place.longitude, place);
-      }
-
-      async function getLocationName(latitude, longitude) {
-        const url = new URL("https://api.bigdatacloud.net/data/reverse-geocode-client");
-        url.search = new URLSearchParams({
-          latitude: String(latitude),
-          longitude: String(longitude),
-          localityLanguage: "en"
-        });
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("Town and country lookup is unavailable.");
-        const place = await response.json();
-        const town = place.city || place.locality;
-        const country = place.countryName;
-        if (!town || !country) throw new Error("A nearby town and country couldn't be identified.");
-        return `${town}, ${country}`;
-      }
-
-      function getCurrentCoordinates() {
-        if (!navigator.geolocation) {
-          return Promise.reject(new Error("Location isn't available in this browser."));
+        openDialog("legal-dialog");
+      };
+      document.addEventListener("click", (event) => {
+        const close = event.target.closest("[data-close]");
+        if (close) { closeDialog(close.dataset.close); return; }
+        const category = event.target.closest("[data-category]");
+        if (category) { activeCategory = category.dataset.category; renderProducts(); return; }
+        const tab = event.target.closest("[data-admin-tab]");
+        if (tab) { adminTab = tab.dataset.adminTab; renderAdmin(); return; }
+        const action = event.target.closest("[data-action]");
+        if (!action) return;
+        event.preventDefault();
+        const { action: command, id } = action.dataset;
+        if (command === "add-cart") addToCart(id);
+        else if (command === "quantity") changeQuantity(id, Number(action.dataset.delta));
+        else if (command === "continue-shopping") closeDialog("cart-dialog");
+        else if (command === "checkout") { closeDialog("cart-dialog"); beginCheckout(); }
+        else if (command === "show-signup") authForm("signup");
+        else if (command === "show-login") authForm("login");
+        else if (command === "signout") { state.currentUserId = null; saveState(); closeDialog("account-dialog"); toast("You're signed out."); }
+        else if (command === "apply") { closeDialog("account-dialog"); applyForm(); }
+        else if (command === "edit-product") productForm(id || "");
+        else if (command === "delete-product") { if (confirm("Remove this product from the local demo?")) { state.products = state.products.filter((p) => p.id !== id); state.cart = state.cart.filter((item) => item.productId !== id); saveState(); renderProducts(); renderAdmin(); toast("Product removed from this browser."); } }
+        else if (command === "review-app") {
+          const application = state.applications.find((item) => item.id === id);
+          if (!application) return;
+          application.status = action.dataset.status;
+          const account = state.accounts.find((item) => item.id === application.accountId);
+          if (account) {
+            account.agentStatus = action.dataset.status === "approved" ? "agent" : "rejected";
+            if (action.dataset.status === "approved") {
+              account.role = "agent";
+              const referralCode = `ELLY-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+              account.agentId = `PB-${Date.now().toString().slice(-6)}`; account.referralCode = referralCode;
+            }
+          }
+          saveState(); renderAdmin(); toast(action.dataset.status === "approved" ? "Application approved in this browser demo." : "Application declined in this browser demo.");
         }
-        return new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(
-            (position) => resolve(position.coords),
-            (error) => {
-              const message = error.code === error.PERMISSION_DENIED
-                ? "Location permission was denied. Allow location access in your browser and try again."
-                : error.code === error.POSITION_UNAVAILABLE
-                  ? "Your location couldn't be determined. Try again or search for a city."
-                  : "Location took too long. Try again or search for a city.";
-              reject(new Error(message));
-            },
-            { enableHighAccuracy: false, maximumAge: 300000, timeout: 12000 }
-          );
-        });
-      }
-
-      async function search(city) {
-        const query = city.trim();
-        const requestId = ++activeRequest;
-        elements.locationButton.disabled = false;
-        if (!query) {
-          elements.app.classList.remove("loading");
-          elements.message.textContent = "Enter a city to see its weather.";
-          elements.message.classList.add("error");
-          elements.input.focus();
+        else if (command === "confirm-order") { const order = state.orders.find((item) => item.id === id); if (order) { order.status = "Team contacted"; saveState(); renderAdmin(); toast("Order updated in this browser demo."); } }
+        else if (command === "save-commission") {
+          const order = state.orders.find((item) => item.id === id);
+          const value = action.closest("tr")?.querySelector('[name="commissionAmount"]')?.value ?? "";
+          if (!order) return;
+          if (value.trim() === "") order.commissionAmount = null;
+          else if (!Number.isFinite(Number(value)) || Number(value) < 0) return toast("Enter a non-negative commission amount.");
+          else order.commissionAmount = Number(value);
+          order.commissionPaid = false; saveState(); renderAdmin(); toast("Commission updated in the local demo only.");
+        }
+        else if (command === "mark-commission-paid") {
+          const order = state.orders.find((item) => item.id === id);
+          if (!order || order.commissionAmount == null) return toast("Record a commission amount first.");
+          order.commissionPaid = true; saveState(); renderAdmin(); toast("Marked paid in this browser demo only; no payment was made.");
+        }
+        else if (command === "legal") legalContent(action.dataset.legal);
+        else if (command === "owner") { adminTab = "products"; renderAdmin(); openDialog("admin-dialog"); }
+      });
+      document.addEventListener("submit", async (event) => {
+        const form = event.target;
+        if (form.id === "auth-form") { event.preventDefault(); await authSubmit(form); return; }
+        if (form.id === "application-form") {
+          event.preventDefault();
+          const user = currentUser();
+          if (!user) return applyForm("Please sign in first.");
+          const data = new FormData(form);
+          const application = { id: makeId("application"), accountId: user.id, name: String(data.get("name")).trim(), phone: String(data.get("phone")).trim(), email: String(data.get("email")).trim().toLowerCase(), location: String(data.get("location")).trim(), status: "pending", createdAt: new Date().toISOString() };
+          if (!application.name || !application.phone || !application.location) return $(".form-error", form).textContent = "Complete all fields before submitting.";
+          state.applications.push(application); user.agentStatus = "pending";
+          if (saveState()) { closeDialog("application-dialog"); toast("Application saved in this browser. It has not been sent to the business."); }
           return;
         }
-
-        elements.app.classList.add("loading");
-        elements.message.classList.remove("error");
-        elements.message.textContent = `Finding weather for ${query}...`;
-        try {
-          const data = await getWeather(query);
-          if (requestId !== activeRequest) return;
-          render(data, false);
-          elements.message.textContent = "";
-        } catch (error) {
-          if (requestId !== activeRequest) return;
-          if (!String(error.message).startsWith("Couldn't find")) {
-            render(fallbackTokyo, true);
-            elements.message.textContent = "Showing Tokyo sample conditions because live weather couldn't be reached.";
-          } else {
-            elements.message.textContent = error.message;
-          }
-          elements.message.classList.add("error");
-        } finally {
-          if (requestId === activeRequest) elements.app.classList.remove("loading");
+        if (form.id === "checkout-form") {
+          event.preventDefault();
+          const data = new FormData(form);
+          const deliveryPhone = String(data.get("phone")).trim();
+          const items = state.cart.map((entry) => ({ product: itemFor(entry.productId), quantity: entry.quantity })).filter((entry) => entry.product);
+          if (items.some((entry) => entry.quantity > entry.product.stock)) return $(".form-error", form).textContent = "One of your items no longer has enough stock. Please review your bag.";
+          const queryReferral = new URLSearchParams(location.search).get("ref");
+          const knownAgent = state.accounts.find((account) => account.id !== currentUser().id && account.role === "agent" && account.referralCode === queryReferral);
+          const order = { id: makeId("order"), accountId: currentUser().id, name: String(data.get("name")).trim(), phone: deliveryPhone, location: String(data.get("location")).trim(), paymentMethod: String(data.get("payment")), items: items.map(({ product, quantity }) => ({ productId: product.id, name: product.name, quantity, unitPrice: product.price })), total: items.reduce((sum, entry) => sum + entry.product.price * entry.quantity, 0), status: "Pending confirmation", createdAt: new Date().toISOString(), referredBy: knownAgent?.id || null, commissionAmount: null, commissionPaid: false };
+          if (!order.name || !deliveryPhone || !order.location || !order.paymentMethod) return $(".form-error", form).textContent = "Complete all delivery and payment preference fields.";
+          items.forEach(({ product, quantity }) => { product.stock -= quantity; });
+          state.orders.push(order); state.cart = [];
+          if (!saveState()) return $(".form-error", form).textContent = "We couldn't save your demo order. Please try again.";
+          closeDialog("checkout-dialog"); renderProducts(); renderCart(); toast("Demo order saved. Payment is still pending and no one has been notified.");
+          return;
         }
-      }
-
-      async function useLocation(isInitialLoad = false) {
-        const requestId = ++activeRequest;
-        elements.app.classList.add("loading");
-        elements.locationButton.disabled = true;
-        elements.message.classList.remove("error");
-        elements.message.textContent = "Checking your location...";
-        try {
-          const coordinates = await getCurrentCoordinates();
-          const [weatherResult, placeResult] = await Promise.allSettled([
-            getWeatherAt(coordinates.latitude, coordinates.longitude, { placeName: "Your location" }),
-            getLocationName(coordinates.latitude, coordinates.longitude)
-          ]);
-          if (requestId !== activeRequest) return;
-          if (weatherResult.status === "rejected") throw weatherResult.reason;
-          const data = weatherResult.value;
-          const placeLookupFailed = placeResult.status === "rejected";
-          if (!placeLookupFailed) data.placeName = placeResult.value;
-          render(data, false);
-          elements.message.textContent = placeLookupFailed
-            ? "Live weather is available, but town and country couldn't be determined."
-            : "";
-          if (placeLookupFailed) elements.message.classList.add("error");
-        } catch (error) {
-          if (requestId !== activeRequest) return;
-          if (isInitialLoad) {
-            try {
-              const data = await getWeather("Tokyo");
-              if (requestId !== activeRequest) return;
-              render(data, false);
-              elements.message.textContent = `${error.message} Showing Tokyo instead.`;
-            } catch {
-              if (requestId !== activeRequest) return;
-              render(fallbackTokyo, true);
-              elements.message.textContent = `${error.message} Showing Tokyo sample conditions.`;
-            }
-          } else {
-            elements.message.textContent = error.message;
-          }
-          elements.message.classList.add("error");
-        } finally {
-          if (requestId === activeRequest) {
-            elements.app.classList.remove("loading");
-            elements.locationButton.disabled = false;
-          }
+        if (form.id === "product-form") {
+          event.preventDefault();
+          const data = new FormData(form); const errorNode = $(".form-error", form);
+          try {
+            const fileImage = await fileAsDataUrl($("#product-file", form).files[0]);
+            const imageUrl = String(data.get("image") || "").trim();
+            if (imageUrl && !/^https:\/\//i.test(imageUrl)) throw new Error("Use a secure HTTPS image URL.");
+            const image = fileImage || imageUrl || itemFor(form.dataset.id)?.image || fallbackImage;
+            const product = { id: form.dataset.id || makeId("product"), name: String(data.get("name")).trim(), category: String(data.get("category")).trim(), tag: String(data.get("tag")).trim() || String(data.get("category")).trim(), price: Number(data.get("price")), agentPrice: data.get("agentPrice") === "" ? null : Number(data.get("agentPrice")), stock: Number(data.get("stock")), description: String(data.get("description")).trim(), image, available: data.get("available") === "on" };
+            if (!product.name || !product.category || !Number.isFinite(product.price) || product.price <= 0 || (product.agentPrice != null && (!Number.isFinite(product.agentPrice) || product.agentPrice <= 0)) || !Number.isInteger(product.stock) || product.stock < 0) throw new Error("Enter a product name, category, positive prices and whole-number stock.");
+            const index = state.products.findIndex((item) => item.id === product.id);
+            if (index >= 0) state.products[index] = product; else state.products.unshift(product);
+            if (saveState()) { renderProducts(); renderAdmin(); toast("Product saved to this browser demo."); }
+          } catch (error) { errorNode.textContent = error.message; }
+          return;
         }
-      }
-
-      elements.form.addEventListener("submit", (event) => {
+        if (form.id === "contact-form") {
+          event.preventDefault();
+          const data = new FormData(form);
+          const message = `Hello POSH BY ELLY, my name is ${String(data.get("name")).trim()}. My number is ${String(data.get("phone")).trim()}. ${String(data.get("message")).trim()}`;
+          window.open(`https://wa.me/233545238258?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+          toast("WhatsApp opened with your message. It has not been sent yet.");
+        }
+      });
+      $("#account-button").addEventListener("click", renderAccount);
+      $("#cart-button").addEventListener("click", () => { renderCart(); openDialog("cart-dialog"); });
+      $("#apply-button").addEventListener("click", () => applyForm());
+      $("#product-search").addEventListener("input", renderProducts);
+      $("#menu-button").addEventListener("click", () => {
+        const links = $("#nav-links"); const open = links.classList.toggle("open");
+        $("#menu-button").setAttribute("aria-expanded", String(open));
+      });
+      $$("#nav-links a").forEach((link) => link.addEventListener("click", () => { $("#nav-links").classList.remove("open"); $("#menu-button").setAttribute("aria-expanded", "false"); }));
+      let installPrompt = null;
+      const installButton = $("#install-button");
+      const appIsInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      if (appIsInstalled) installButton.hidden = true;
+      window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
-        search(elements.input.value);
+        installPrompt = event;
       });
-
-      document.querySelectorAll(".quick-city").forEach((button) => {
-        button.addEventListener("click", () => {
-          elements.input.value = button.dataset.city;
-          search(button.dataset.city);
-        });
-      });
-
-      elements.locationButton.addEventListener("click", () => useLocation());
-
-      elements.backgroundButton.addEventListener("click", () => {
-        setBackgroundMessage("");
-        elements.backgroundDialog.showModal();
-      });
-      $("#close-background-dialog").addEventListener("click", () => elements.backgroundDialog.close());
-      $("#done-background").addEventListener("click", () => elements.backgroundDialog.close());
-      elements.backgroundFile.addEventListener("change", chooseBackgroundImage);
-      elements.backgroundFade.addEventListener("input", (event) => {
-        applyBackgroundFade(event.target.value);
-      });
-      elements.backgroundFade.addEventListener("change", (event) => {
-        const value = event.target.value;
-        if (saveBackgroundPreference(backgroundFadeKey, value)) {
-          setBackgroundMessage("Background softness saved on this device.");
-        } else {
-          setBackgroundMessage("Preview updated, but it couldn't be saved on this device.", true);
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) {
+          toast("Use your browser menu to choose Install app or Add to Home Screen.");
+          return;
         }
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice.outcome === "accepted") installButton.hidden = true;
+        installPrompt = null;
       });
-      $("#reset-background").addEventListener("click", resetBackground);
-
-      if ("serviceWorker" in navigator && window.isSecureContext) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./service-worker.js").catch((error) => {
-            console.error("Service worker registration failed:", error);
-          });
-        });
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installButton.hidden = true;
+        toast("POSH BY ELLY is installed.");
+      });
+      $("#year").textContent = new Date().getFullYear();
+      if (new URLSearchParams(location.search).get("ref")) {
+        const code = new URLSearchParams(location.search).get("ref").slice(0, 40);
+        if (state.accounts.some((account) => account.role === "agent" && account.referralCode === code)) { state.referrals.push({ code, visitedAt: new Date().toISOString() }); saveState(); }
       }
-
-      restoreBackgroundPreferences();
-      render(fallbackTokyo, true);
-      useLocation(true);
+      renderProducts(); renderCart();
+      if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./service-worker.js").catch((error) => console.error("Service worker registration failed:", error));
     })();
   </script>
 </body>
