@@ -82,6 +82,9 @@
     .avatar-stack span:nth-child(2) { background: #d6a48b; }.avatar-stack span:nth-child(3) { background: #dfd675; }
     .hero-art { position: relative; min-height: 430px; overflow: hidden; background: #b9c9ae; }
     .hero-art > img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: center; }
+    .hero-art.preface-brand { background: #000; }
+    .hero-art.preface-brand > img { object-fit: contain; }
+    .hero-art.preface-brand::after, .hero-art.preface-brand .hero-sticker, .hero-art.preface-brand .hero-caption { display: none; }
     .hero-art::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(26 42 29 / 25%), transparent 48%); content: ""; }
     .hero-sticker { position: absolute; z-index: 1; top: 28px; right: 28px; display: grid; width: 82px; height: 82px; place-items: center; border-radius: 50%; background: var(--lime); color: var(--green); text-align: center; transform: rotate(9deg); }
     .hero-sticker strong { font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: .95; }
@@ -332,8 +335,8 @@
           <div class="hero-buttons"><a class="button" href="#shop">Explore the shop <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="button outline" href="#agents">Grow with us</a></div>
           <p class="hero-note"><span class="avatar-stack" aria-hidden="true"><span>E</span><span>A</span><span>J</span></span> A growing community shopping and sharing the good stuff.</p>
         </div>
-        <div class="hero-art">
-          <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Carefully styled fashion and accessories in warm natural light">
+        <div class="hero-art preface-brand">
+          <img src="./elly-imports-preface.jpeg" alt="Elly's Imports logo: Quality Products, Great Prices, Always for You">
           <div class="hero-sticker"><div><strong>Made<br>for you</strong><small>WITH CARE</small></div></div>
           <div class="hero-caption"><strong>Your next favorite is here.</strong><span>01 — NEW SEASON</span></div>
         </div>

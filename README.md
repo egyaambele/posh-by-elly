@@ -8,6 +8,8 @@ The storefront is also an installable Progressive Web App on supported browsers.
 
 The [POSH BY ELLY Android demo APK](https://github.com/egyaambele/posh-by-elly/releases/download/android-demo/posh-by-elly.apk) is built by GitHub Actions. It opens the hosted storefront in an Android WebView and needs an internet connection. The APK is debug-signed for sideload testing, not signed for Google Play or production commerce. Android may ask you to allow APK installation from your browser. Updates signed by a different debug key may require uninstalling the previous APK first.
 
+The homepage opening panel features the supplied Elly's Imports logo image, stored in the repository and cached with the offline app shell.
+
 ## What works in the preview
 
 - Responsive product browsing, category filters, search and a locally persisted shopping bag.
