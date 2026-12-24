@@ -1,0 +1,57 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android/**"
+      - ".github/workflows/build-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        run: gradle -p android :app:assembleDebug
+
+      - name: Prepare APK download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk posh-by-elly.apk
+
+      - name: Publish demo APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view android-demo --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload android-demo posh-by-elly.apk --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create android-demo posh-by-elly.apk \
+              --title "POSH BY ELLY Android demo" \
+              --notes "Debug-signed APK for testing. This demo uses the POSH BY ELLY website and is not a production payment or commerce app." \
+              --prerelease \
+              --repo "$GITHUB_REPOSITORY"
+          fi

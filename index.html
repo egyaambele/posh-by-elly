@@ -756,7 +756,8 @@
       let installPrompt = null;
       const installButton = $("#install-button");
       const appIsInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-      if (appIsInstalled) installButton.hidden = true;
+      const launchedAsAndroidApk = new URLSearchParams(location.search).get("source") === "android-app";
+      if (appIsInstalled || launchedAsAndroidApk) installButton.hidden = true;
       const showInstallHelp = () => {
         const userAgent = navigator.userAgent || "";
         const isIOS = /iPhone|iPad|iPod/i.test(userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

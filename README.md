@@ -2,7 +2,11 @@
 
 This repository currently contains a static, browser-only storefront demo. To view it locally, serve this folder over HTTP (for example, `python -m http.server 8000`) and open `http://localhost:8000`. Product photography is loaded from Unsplash and needs an internet connection.
 
-The storefront is also an installable Progressive Web App on supported browsers. Use **Get the app** in the header to open the browser's native install prompt when available; otherwise, the button shows device-specific steps for **Install app / Add to Home Screen**. Installation requires HTTPS in production; localhost is suitable for development. The service worker caches the app shell, while product photography still needs an internet connection. This is a web app install, not an Android APK or app-store package.
+The storefront is also an installable Progressive Web App on supported browsers. Use the browser's **Install app / Add to Home Screen** menu. Installation requires HTTPS in production; localhost is suitable for development. The service worker caches the app shell, while product photography still needs an internet connection.
+
+## Android APK
+
+The [POSH BY ELLY Android demo APK](https://github.com/egyaambele/posh-by-elly/releases/download/android-demo/posh-by-elly.apk) is built by GitHub Actions. It opens the hosted storefront in an Android WebView and needs an internet connection. The APK is debug-signed for sideload testing, not signed for Google Play or production commerce. Android may ask you to allow APK installation from your browser. Updates signed by a different debug key may require uninstalling the previous APK first.
 
 ## What works in the preview
 
