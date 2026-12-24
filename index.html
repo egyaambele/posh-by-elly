@@ -181,6 +181,25 @@
 
     .quick-city:hover { border-color: #c9dff1; background: white; color: var(--blue-deep); }
 
+    .location-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid #c9dff1;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 78%);
+      color: var(--blue-deep);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    .location-button:hover { border-color: #9dc9ec; background: white; }
+    .location-button:disabled { cursor: progress; opacity: .65; }
+    .location-button svg { width: 13px; height: 13px; }
+
     .current-card {
       position: relative;
       overflow: hidden;
@@ -368,6 +387,8 @@
       .search::placeholder { color: #8295a8; }
       .quick-city { background: #1b2835; color: #b2c2d1; }
       .quick-city:hover { border-color: #42637f; background: #223446; color: #a9d6ff; }
+      .location-button { border-color: #36536d; background: #1b2835; color: #a9d6ff; }
+      .location-button:hover { border-color: #527795; background: #223446; }
       .forecast-card { border-color: #273948; box-shadow: 0 6px 18px rgb(0 0 0 / 10%); }
       .forecast-day { color: #bbc9d6; }
       .forecast-temps .low { color: #8498aa; }
@@ -405,6 +426,10 @@
 
     <nav class="quick-cities" aria-label="Popular cities">
       <span class="quick-label">Try</span>
+      <button class="location-button" id="location-button" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10.1c0 5.2-7 11-7 11s-7-5.8-7-11a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.8"/></svg>
+        Use my location
+      </button>
       <button class="quick-city" type="button" data-city="London">London</button>
       <button class="quick-city" type="button" data-city="New York">New York</button>
       <button class="quick-city" type="button" data-city="Sydney">Sydney</button>
@@ -461,8 +486,10 @@
         message: $("#message"),
         source: $("#source-label"),
         form: $("#search-form"),
-        input: $("#city-search")
+        input: $("#city-search"),
+        locationButton: $("#location-button")
       };
+      let activeRequest = 0;
 
       const fallbackTokyo = {
         city: "Tokyo",
@@ -533,7 +560,7 @@
         const current = data.current;
         const currentWeather = weatherFor(current.code);
         const now = new Date();
-        elements.city.textContent = `${data.city}, ${data.country}`;
+        elements.city.textContent = data.placeName || [data.city, data.country].filter(Boolean).join(", ");
         elements.date.textContent = localDate(now, data.timezone, { weekday: "long", month: "long", day: "numeric" });
         elements.temperature.innerHTML = `${Math.round(current.temperature)}<span class="degree">°</span>`;
         elements.temperature.setAttribute("aria-label", `Current temperature ${Math.round(current.temperature)} degrees Celsius`);
@@ -556,19 +583,11 @@
         }).join("");
       }
 
-      async function getWeather(city) {
-        const geocodingUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
-        geocodingUrl.search = new URLSearchParams({ name: city, count: "1", language: "en", format: "json" });
-        const geocodingResponse = await fetch(geocodingUrl);
-        if (!geocodingResponse.ok) throw new Error("City search is unavailable right now.");
-        const geocoding = await geocodingResponse.json();
-        const place = geocoding.results && geocoding.results[0];
-        if (!place) throw new Error(`Couldn't find “${city}”. Try another city name.`);
-
+      async function getWeatherAt(latitude, longitude, place) {
         const forecastUrl = new URL("https://api.open-meteo.com/v1/forecast");
         forecastUrl.search = new URLSearchParams({
-          latitude: String(place.latitude),
-          longitude: String(place.longitude),
+          latitude: String(latitude),
+          longitude: String(longitude),
           current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m",
           daily: "weather_code,temperature_2m_max,temperature_2m_min",
           temperature_unit: "celsius",
@@ -590,8 +609,9 @@
 
         if (forecast.length < 5) throw new Error("The forecast service returned incomplete data.");
         return {
-          city: place.name,
+          city: place.name || "",
           country: place.country || place.country_code || "",
+          placeName: place.placeName || "",
           timezone: result.timezone || place.timezone || "UTC",
           current: {
             temperature: result.current.temperature_2m,
@@ -605,9 +625,43 @@
         };
       }
 
+      async function getWeather(city) {
+        const geocodingUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+        geocodingUrl.search = new URLSearchParams({ name: city, count: "1", language: "en", format: "json" });
+        const geocodingResponse = await fetch(geocodingUrl);
+        if (!geocodingResponse.ok) throw new Error("City search is unavailable right now.");
+        const geocoding = await geocodingResponse.json();
+        const place = geocoding.results && geocoding.results[0];
+        if (!place) throw new Error(`Couldn't find “${city}”. Try another city name.`);
+        return getWeatherAt(place.latitude, place.longitude, place);
+      }
+
+      function getCurrentCoordinates() {
+        if (!navigator.geolocation) {
+          return Promise.reject(new Error("Location isn't available in this browser."));
+        }
+        return new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(
+            (position) => resolve(position.coords),
+            (error) => {
+              const message = error.code === error.PERMISSION_DENIED
+                ? "Location permission was denied. Allow location access in your browser and try again."
+                : error.code === error.POSITION_UNAVAILABLE
+                  ? "Your location couldn't be determined. Try again or search for a city."
+                  : "Location took too long. Try again or search for a city.";
+              reject(new Error(message));
+            },
+            { enableHighAccuracy: false, maximumAge: 300000, timeout: 12000 }
+          );
+        });
+      }
+
       async function search(city) {
         const query = city.trim();
+        const requestId = ++activeRequest;
+        elements.locationButton.disabled = false;
         if (!query) {
+          elements.app.classList.remove("loading");
           elements.message.textContent = "Enter a city to see its weather.";
           elements.message.classList.add("error");
           elements.input.focus();
@@ -619,9 +673,11 @@
         elements.message.textContent = `Finding weather for ${query}...`;
         try {
           const data = await getWeather(query);
+          if (requestId !== activeRequest) return;
           render(data, false);
           elements.message.textContent = "";
         } catch (error) {
+          if (requestId !== activeRequest) return;
           if (!String(error.message).startsWith("Couldn't find")) {
             render(fallbackTokyo, true);
             elements.message.textContent = "Showing Tokyo sample conditions because live weather couldn't be reached.";
@@ -630,7 +686,44 @@
           }
           elements.message.classList.add("error");
         } finally {
-          elements.app.classList.remove("loading");
+          if (requestId === activeRequest) elements.app.classList.remove("loading");
+        }
+      }
+
+      async function useLocation(isInitialLoad = false) {
+        const requestId = ++activeRequest;
+        elements.app.classList.add("loading");
+        elements.locationButton.disabled = true;
+        elements.message.classList.remove("error");
+        elements.message.textContent = "Checking your location...";
+        try {
+          const coordinates = await getCurrentCoordinates();
+          const data = await getWeatherAt(coordinates.latitude, coordinates.longitude, { placeName: "Your location" });
+          if (requestId !== activeRequest) return;
+          render(data, false);
+          elements.message.textContent = "";
+        } catch (error) {
+          if (requestId !== activeRequest) return;
+          if (isInitialLoad) {
+            try {
+              const data = await getWeather("Tokyo");
+              if (requestId !== activeRequest) return;
+              render(data, false);
+              elements.message.textContent = `${error.message} Showing Tokyo instead.`;
+            } catch {
+              if (requestId !== activeRequest) return;
+              render(fallbackTokyo, true);
+              elements.message.textContent = `${error.message} Showing Tokyo sample conditions.`;
+            }
+          } else {
+            elements.message.textContent = error.message;
+          }
+          elements.message.classList.add("error");
+        } finally {
+          if (requestId === activeRequest) {
+            elements.app.classList.remove("loading");
+            elements.locationButton.disabled = false;
+          }
         }
       }
 
@@ -646,6 +739,8 @@
         });
       });
 
+      elements.locationButton.addEventListener("click", () => useLocation());
+
       if ("serviceWorker" in navigator && window.isSecureContext) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("./service-worker.js").catch((error) => {
@@ -655,7 +750,7 @@
       }
 
       render(fallbackTokyo, true);
-      search("Tokyo");
+      useLocation(true);
     })();
   </script>
 </body>
