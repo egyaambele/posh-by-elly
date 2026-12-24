@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="800" x2="800" y1="0" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#83c8ed"/>
+      <stop offset=".48" stop-color="#e6f4fb"/>
+      <stop offset=".75" stop-color="#ffdca7"/>
+      <stop offset="1" stop-color="#e8a47a"/>
+    </linearGradient>
+    <radialGradient id="sun-glow">
+      <stop stop-color="#fff5cf" stop-opacity=".92"/>
+      <stop offset=".4" stop-color="#ffe2a1" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ffe2a1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far-hills" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#91bac7"/>
+      <stop offset="1" stop-color="#799fae"/>
+    </linearGradient>
+    <linearGradient id="near-hills" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#588b9c"/>
+      <stop offset="1" stop-color="#426f82"/>
+    </linearGradient>
+    <filter id="soft-cloud" x="-.2" y="-.4" width="1.4" height="1.8">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1200H0z"/>
+  <circle cx="1150" cy="390" r="290" fill="url(#sun-glow)"/>
+  <circle cx="1150" cy="390" r="97" fill="#fff0bd" fill-opacity=".92"/>
+  <g fill="#fff" fill-opacity=".57" filter="url(#soft-cloud)">
+    <ellipse cx="330" cy="350" rx="210" ry="38"/>
+    <ellipse cx="1270" cy="585" rx="270" ry="43"/>
+    <ellipse cx="675" cy="505" rx="185" ry="29"/>
+  </g>
+  <g fill="#fff" fill-opacity=".3">
+    <path d="M0 677c139-46 217-39 338-7 125 33 244 21 370-22 146-50 248-46 374-7 135 42 261 42 518-28v200H0z"/>
+    <path d="M0 790c162-44 285-21 395 11 133 39 230 27 363-20 156-55 283-37 398 9 154 61 276 40 444-10v166H0z"/>
+  </g>
+  <path fill="url(#far-hills)" fill-opacity=".76" d="m0 861 143-112 91 61 167-213 126 151 172-196 156 176 172-116 106 108 163-158 133 111 171-92v419H0z"/>
+  <path fill="#d7e7e5" fill-opacity=".57" d="m329 597 72-92 82 110-44-31-31 16-28-25-24 25zM641 610l58-58 64 72-32-21-26 13-27-17-24 17zM1214 661l89-86 83 99-47-32-32 19-28-23-31 25z"/>
+  <path fill="url(#near-hills)" fill-opacity=".83" d="m0 933 143-61 155 37 178-118 133 51 149-86 139 102 176-98 157 76 151-79 219 67v376H0z"/>
+  <path fill="#315e73" fill-opacity=".28" d="M0 1041c167-72 284-42 422 4 157 52 280 3 414-57 157-70 273-47 410 0 127 43 244 42 354-10v222H0z"/>
+  <g fill="#fff" fill-opacity=".38">
+    <circle cx="182" cy="236" r="3"/><circle cx="244" cy="188" r="2"/><circle cx="458" cy="277" r="2.5"/>
+    <circle cx="1434" cy="234" r="3"/><circle cx="1350" cy="300" r="2"/><circle cx="991" cy="190" r="2"/>
+  </g>
+</svg>

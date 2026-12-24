@@ -2,6 +2,7 @@ const CACHE_NAME = "daylight-shell-v1";
 const APP_SHELL = [
   "./index.html",
   "./manifest.json",
+  "./background.svg",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png"

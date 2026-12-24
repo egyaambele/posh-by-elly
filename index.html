@@ -40,9 +40,14 @@
       min-height: 100vh;
       margin: 0;
       padding: 46px 20px 34px;
-      background:
-        radial-gradient(ellipse at 50% -18%, rgb(197 225 248 / 74%), transparent 48%),
-        var(--page);
+      background-color: var(--page);
+      background-image:
+        linear-gradient(180deg, rgb(238 245 251 / 48%), rgb(238 245 251 / 66%)),
+        url("./background.svg");
+      background-position: center, center 44%;
+      background-size: cover;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
       color: var(--text);
       font-size: 15px;
     }
@@ -378,9 +383,14 @@
       }
 
       body {
-        background:
-          radial-gradient(ellipse at 50% -18%, rgb(39 71 98 / 60%), transparent 48%),
-          var(--page);
+        background-color: var(--page);
+        background-image:
+          linear-gradient(180deg, rgb(16 25 35 / 68%), rgb(16 25 35 / 79%)),
+          url("./background.svg");
+        background-position: center, center 44%;
+        background-size: cover;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
       }
 
       .search { border-color: #2a3d4f; background: #1b2835; box-shadow: 0 5px 20px rgb(0 0 0 / 10%); }
