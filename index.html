@@ -31,6 +31,7 @@
       --sky: #e4f2ff;
       --sun: #f5b84b;
       --shadow: 0 22px 65px rgb(34 77 118 / 10%);
+      --background-fade: 48%;
     }
 
     * { box-sizing: border-box; }
@@ -42,8 +43,8 @@
       padding: 46px 20px 34px;
       background-color: var(--page);
       background-image:
-        linear-gradient(180deg, rgb(238 245 251 / 48%), rgb(238 245 251 / 66%)),
-        url("./background.svg");
+        linear-gradient(180deg, rgb(238 245 251 / var(--background-fade)), rgb(238 245 251 / min(100%, calc(var(--background-fade) + 18%)))),
+        var(--background-art, url("./background.svg"));
       background-position: center, center 44%;
       background-size: cover;
       background-attachment: fixed;
@@ -106,6 +107,100 @@
       background: #49b98a;
       box-shadow: 0 0 0 3px rgb(73 185 138 / 13%);
     }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .background-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid rgb(214 227 239 / 90%);
+      border-radius: 10px;
+      background: rgb(255 255 255 / 70%);
+      color: #486982;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .background-button:hover { border-color: #9dc9ec; background: white; color: var(--blue-deep); }
+    .background-button svg { width: 15px; height: 15px; }
+    .background-button:focus-visible, .dialog-close:focus-visible, .dialog-action:focus-visible {
+      outline: 3px solid #78b9ed;
+      outline-offset: 3px;
+    }
+
+    .background-dialog {
+      width: min(420px, calc(100vw - 28px));
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 25px 80px rgb(9 29 48 / 25%);
+    }
+
+    .background-dialog::backdrop { background: rgb(8 20 32 / 55%); backdrop-filter: blur(4px); }
+    .dialog-content { padding: 22px; }
+    .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .dialog-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+    .dialog-heading p { margin: 5px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    .dialog-close {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .file-label, .fade-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+
+    .file-input {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .file-help { display: block; margin: 7px 0 19px; color: var(--muted); font-size: 11px; }
+    .fade-value { float: right; color: var(--muted); font-size: 12px; font-weight: 550; }
+    .fade-input { display: block; width: 100%; margin: 11px 0 4px; accent-color: var(--blue); cursor: pointer; }
+    .fade-help { display: block; margin-bottom: 19px; color: var(--muted); font-size: 11px; }
+    .dialog-message { min-height: 18px; margin: -4px 0 12px; color: var(--muted); font-size: 12px; }
+    .dialog-message.error { color: #ad6d43; }
+
+    .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .dialog-action {
+      min-height: 37px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .dialog-action:hover { border-color: #aacde9; color: var(--blue-deep); }
+    .dialog-action.primary { border-color: var(--blue); background: var(--blue); color: white; }
 
     .search-wrap { position: relative; margin-bottom: 20px; }
 
@@ -361,11 +456,17 @@
 
     @media (max-width: 430px) {
       body { padding: 27px 15px 25px; }
+      .top-actions { gap: 8px; }
+      .background-button { padding: 7px 8px; }
       .current-card { padding: 22px 21px 20px; }
       .forecast { gap: 6px; }
       .forecast-card { min-height: 136px; padding-right: 2px; padding-left: 2px; }
       .forecast-temps { gap: 5px; font-size: 11px; }
       .current-bottom { gap: 12px; font-size: 11px; }
+    }
+
+    @media (max-width: 370px) {
+      .live-label > span:last-child { display: none; }
     }
 
     @media (prefers-color-scheme: dark) {
@@ -385,8 +486,8 @@
       body {
         background-color: var(--page);
         background-image:
-          linear-gradient(180deg, rgb(16 25 35 / 68%), rgb(16 25 35 / 79%)),
-          url("./background.svg");
+          linear-gradient(180deg, rgb(16 25 35 / clamp(58%, calc(var(--background-fade) + 20%), 94%)), rgb(16 25 35 / clamp(68%, calc(var(--background-fade) + 30%), 96%))),
+          var(--background-art, url("./background.svg"));
         background-position: center, center 44%;
         background-size: cover;
         background-attachment: fixed;
@@ -397,6 +498,8 @@
       .search::placeholder { color: #8295a8; }
       .quick-city { background: #1b2835; color: #b2c2d1; }
       .quick-city:hover { border-color: #42637f; background: #223446; color: #a9d6ff; }
+      .background-button { border-color: #2a3d4f; background: rgb(27 40 53 / 76%); color: #b2c2d1; }
+      .background-button:hover { border-color: #527795; background: #223446; color: #a9d6ff; }
       .location-button { border-color: #36536d; background: #1b2835; color: #a9d6ff; }
       .location-button:hover { border-color: #527795; background: #223446; }
       .forecast-card { border-color: #273948; box-shadow: 0 6px 18px rgb(0 0 0 / 10%); }
@@ -422,8 +525,39 @@
         </span>
         Daylight
       </div>
-      <div class="live-label"><span class="live-dot" aria-hidden="true"></span><span id="source-label">Live weather</span></div>
+      <div class="top-actions">
+        <button class="background-button" id="edit-background" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Edit background
+        </button>
+        <div class="live-label"><span class="live-dot" aria-hidden="true"></span><span id="source-label">Live weather</span></div>
+      </div>
     </header>
+
+    <dialog class="background-dialog" id="background-dialog" aria-labelledby="background-dialog-title">
+      <div class="dialog-content">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="background-dialog-title">Edit your background</h2>
+            <p>Choose a photo and adjust how softly it shows behind the forecast.</p>
+          </div>
+          <button class="dialog-close" id="close-background-dialog" type="button" aria-label="Close">&times;</button>
+        </div>
+        <label class="file-label" for="background-file">Background image</label>
+        <input class="file-input" id="background-file" type="file" accept="image/jpeg,image/png,image/webp">
+        <small class="file-help">Choose a JPG, PNG, or WebP image up to 1.5 MB. It stays on this device.</small>
+        <label class="fade-label" for="background-fade">
+          Image softness <output class="fade-value" id="background-fade-value">48%</output>
+        </label>
+        <input class="fade-input" id="background-fade" type="range" min="0" max="80" value="48">
+        <small class="fade-help">Move right to soften the image and keep text easy to read.</small>
+        <p class="dialog-message" id="background-message" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="dialog-action" id="reset-background" type="button">Reset background</button>
+          <button class="dialog-action primary" id="done-background" type="button">Done</button>
+        </div>
+      </div>
+    </dialog>
 
     <form class="search-wrap" id="search-form" role="search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -497,9 +631,17 @@
         source: $("#source-label"),
         form: $("#search-form"),
         input: $("#city-search"),
-        locationButton: $("#location-button")
+        locationButton: $("#location-button"),
+        backgroundButton: $("#edit-background"),
+        backgroundDialog: $("#background-dialog"),
+        backgroundFile: $("#background-file"),
+        backgroundFade: $("#background-fade"),
+        backgroundFadeValue: $("#background-fade-value"),
+        backgroundMessage: $("#background-message")
       };
       let activeRequest = 0;
+      const backgroundImageKey = "daylight-background-image";
+      const backgroundFadeKey = "daylight-background-fade";
 
       const fallbackTokyo = {
         city: "Tokyo",
@@ -529,6 +671,90 @@
 
       function weatherFor(code) {
         return conditions.find((item) => item.codes.includes(code)) || { label: "Variable conditions", kind: "cloud" };
+      }
+
+      function setBackgroundMessage(message, isError = false) {
+        elements.backgroundMessage.textContent = message;
+        elements.backgroundMessage.classList.toggle("error", isError);
+      }
+
+      function applyBackgroundFade(value) {
+        const fade = Math.max(0, Math.min(80, Number(value)));
+        document.documentElement.style.setProperty("--background-fade", `${fade}%`);
+        elements.backgroundFade.value = String(fade);
+        elements.backgroundFadeValue.textContent = `${fade}%`;
+      }
+
+      function restoreBackgroundPreferences() {
+        try {
+          const image = localStorage.getItem(backgroundImageKey);
+          if (image && /^data:image\/(?:jpeg|png|webp);base64,/.test(image)) {
+            document.documentElement.style.setProperty("--background-art", `url("${image}")`);
+          }
+          const savedFade = localStorage.getItem(backgroundFadeKey);
+          if (savedFade !== null && Number.isFinite(Number(savedFade))) applyBackgroundFade(savedFade);
+        } catch (error) {
+          console.error("Could not restore saved background preferences:", error);
+        }
+      }
+
+      function saveBackgroundPreference(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (error) {
+          console.error("Could not save background preference:", error);
+          return false;
+        }
+      }
+
+      function chooseBackgroundImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          setBackgroundMessage("Choose a JPG, PNG, or WebP image.", true);
+          event.target.value = "";
+          return;
+        }
+        if (file.size > 1_500_000) {
+          setBackgroundMessage("This image is over 1.5 MB. Choose a smaller image.", true);
+          event.target.value = "";
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          if (typeof reader.result !== "string") {
+            setBackgroundMessage("The selected image couldn't be read.", true);
+            return;
+          }
+          document.documentElement.style.setProperty("--background-art", `url("${reader.result}")`);
+          if (saveBackgroundPreference(backgroundImageKey, reader.result)) {
+            setBackgroundMessage("Background saved on this device.");
+          } else {
+            setBackgroundMessage("Preview applied, but it couldn't be saved on this device.", true);
+          }
+          event.target.value = "";
+        });
+        reader.addEventListener("error", () => {
+          setBackgroundMessage("The selected image couldn't be read.", true);
+          event.target.value = "";
+        });
+        reader.readAsDataURL(file);
+      }
+
+      function resetBackground() {
+        document.documentElement.style.removeProperty("--background-art");
+        applyBackgroundFade(48);
+        try {
+          localStorage.removeItem(backgroundImageKey);
+          localStorage.removeItem(backgroundFadeKey);
+          setBackgroundMessage("Default background restored.");
+        } catch (error) {
+          console.error("Could not reset saved background preferences:", error);
+          setBackgroundMessage("Preview reset, but the saved settings couldn't be cleared.", true);
+        }
+        elements.backgroundFile.value = "";
       }
 
       function icon(kind, size = "small") {
@@ -777,6 +1003,26 @@
 
       elements.locationButton.addEventListener("click", () => useLocation());
 
+      elements.backgroundButton.addEventListener("click", () => {
+        setBackgroundMessage("");
+        elements.backgroundDialog.showModal();
+      });
+      $("#close-background-dialog").addEventListener("click", () => elements.backgroundDialog.close());
+      $("#done-background").addEventListener("click", () => elements.backgroundDialog.close());
+      elements.backgroundFile.addEventListener("change", chooseBackgroundImage);
+      elements.backgroundFade.addEventListener("input", (event) => {
+        applyBackgroundFade(event.target.value);
+      });
+      elements.backgroundFade.addEventListener("change", (event) => {
+        const value = event.target.value;
+        if (saveBackgroundPreference(backgroundFadeKey, value)) {
+          setBackgroundMessage("Background softness saved on this device.");
+        } else {
+          setBackgroundMessage("Preview updated, but it couldn't be saved on this device.", true);
+        }
+      });
+      $("#reset-background").addEventListener("click", resetBackground);
+
       if ("serviceWorker" in navigator && window.isSecureContext) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("./service-worker.js").catch((error) => {
@@ -785,6 +1031,7 @@
         });
       }
 
+      restoreBackgroundPreferences();
       render(fallbackTokyo, true);
       useLocation(true);
     })();
