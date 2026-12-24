@@ -2,7 +2,7 @@
 
 This repository currently contains a static, browser-only storefront demo. To view it locally, serve this folder over HTTP (for example, `python -m http.server 8000`) and open `http://localhost:8000`. Product photography is loaded from Unsplash and needs an internet connection.
 
-The storefront is also an installable Progressive Web App on supported browsers. Use **Install app** in the header, or the browser's **Install app / Add to Home Screen** menu. Installation requires HTTPS in production; localhost is suitable for development. The service worker caches the app shell, while product photography still needs an internet connection.
+The storefront is also an installable Progressive Web App on supported browsers. Use **Get the app** in the header to open the browser's native install prompt when available; otherwise, the button shows device-specific steps for **Install app / Add to Home Screen**. Installation requires HTTPS in production; localhost is suitable for development. The service worker caches the app shell, while product photography still needs an internet connection. This is a web app install, not an Android APK or app-store package.
 
 ## What works in the preview
 
