@@ -1,4 +1,4 @@
-const CACHE_NAME = "posh-elly-shell-v4";
+const CACHE_NAME = "posh-elly-shell-v5";
 const APP_SHELL = [
   "./index.html",
   "./manifest.json",

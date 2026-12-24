@@ -86,6 +86,22 @@
     .hero-art.preface-brand > img { object-fit: contain; }
     .hero-art.preface-brand::after, .hero-art.preface-brand .hero-sticker, .hero-art.preface-brand .hero-caption { display: none; }
     .hero-art::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(26 42 29 / 25%), transparent 48%); content: ""; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes image-in { from { opacity: .7; transform: scale(1.035); } to { opacity: 1; transform: scale(1); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-copy > * { animation: rise-in .65s both; }
+      .hero-copy > :nth-child(2) { animation-delay: .08s; }
+      .hero-copy > :nth-child(3) { animation-delay: .16s; }
+      .hero-copy > :nth-child(4) { animation-delay: .24s; }
+      .hero-copy > :nth-child(5) { animation-delay: .32s; }
+      .hero-art > img { animation: image-in .9s both; }
+      .brand-icon { animation: rise-in .55s .12s both; }
+    }
+    .motion-enabled .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1); }
+    .motion-enabled .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .motion-enabled .product-card:nth-child(4n + 2) { transition-delay: 70ms; }
+    .motion-enabled .product-card:nth-child(4n + 3) { transition-delay: 140ms; }
+    .motion-enabled .product-card:nth-child(4n + 4) { transition-delay: 210ms; }
     .hero-sticker { position: absolute; z-index: 1; top: 28px; right: 28px; display: grid; width: 82px; height: 82px; place-items: center; border-radius: 50%; background: var(--lime); color: var(--green); text-align: center; transform: rotate(9deg); }
     .hero-sticker strong { font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: .95; }
     .hero-sticker small { display: block; margin-top: 4px; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
@@ -437,6 +453,7 @@
       let state = readState();
       let activeCategory = "All";
       let adminTab = "products";
+      let revealObserver = null;
       let toastTimer;
       const saveState = () => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
@@ -465,6 +482,14 @@
       const cartCount = () => state.cart.reduce((sum, item) => sum + item.quantity, 0);
       const cartTotal = () => state.cart.reduce((sum, item) => sum + (itemFor(item.productId)?.price || 0) * item.quantity, 0);
       const updateCartCount = () => { $("#cart-count").textContent = cartCount(); };
+      const observeReveals = (elements) => {
+        if (!revealObserver) return;
+        elements.forEach((element) => {
+          if (element.classList.contains("is-visible")) return;
+          element.classList.add("reveal");
+          revealObserver.observe(element);
+        });
+      };
       const renderProducts = () => {
         const allCategories = ["All", ...new Set(state.products.map((item) => item.category).filter(Boolean))];
         $("#category-filters").innerHTML = allCategories.map((category) => `<button class="filter-chip${activeCategory === category ? " active" : ""}" type="button" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("");
@@ -477,6 +502,7 @@
             <div class="product-image"><img src="${escapeHtml(safeImage(item.image))}" alt="${escapeHtml(item.name)}" loading="lazy"><span class="product-tag">${escapeHtml(item.tag || item.category)}</span><button class="add-button" type="button" data-action="add-cart" data-id="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.name)} to bag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
             <div class="product-meta"><div><h3 class="product-name">${escapeHtml(item.name)}</h3><p class="product-category">${escapeHtml(item.category)}</p></div><span class="product-price">${money(item.price)}</span></div>
           </article>`).join("") : `<p class="empty-products">Nothing in this collection just yet. Try another category or search.</p>`;
+        observeReveals($$(".product-card", $("#product-grid")));
       };
       const addToCart = (id) => {
         const product = itemFor(id);
@@ -762,6 +788,17 @@
       if (new URLSearchParams(location.search).get("ref")) {
         const code = new URLSearchParams(location.search).get("ref").slice(0, 40);
         if (state.accounts.some((account) => account.role === "agent" && account.referralCode === code)) { state.referrals.push({ code, visitedAt: new Date().toISOString() }); saveState(); }
+      }
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+        document.documentElement.classList.add("motion-enabled");
+        observeReveals($$("main .hero, main .trust-row, main .section"));
       }
       renderProducts(); renderCart();
       if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./service-worker.js").catch((error) => console.error("Service worker registration failed:", error));
