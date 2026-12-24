@@ -248,7 +248,7 @@
       .nav-actions { gap: 6px; }
       .nav-actions .icon-button { min-width: 37px; height: 37px; padding-inline: 8px; }
       .nav-actions #account-button span { display: none; }
-      .nav-actions #install-button span { display: none; }
+      .nav-actions #download-button span { display: none; }
       .mobile-menu { display: inline-flex; }
       .hero { grid-template-columns: 1fr; margin-top: 14px; border-radius: 17px; }
       .hero-copy { min-height: 385px; padding: 40px 27px 33px; }
@@ -316,7 +316,7 @@
       </nav>
       <div class="nav-actions">
         <button class="icon-button" id="account-button" type="button" aria-label="Sign in or view account"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Account</span></button>
-        <button class="icon-button install-button" id="install-button" type="button" aria-label="Download or install POSH BY ELLY" title="Download or install POSH BY ELLY"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Get the app</span></button>
+        <a class="icon-button install-button" id="download-button" href="https://github.com/egyaambele/posh-by-elly/releases/download/android-demo/posh-by-elly.apk" download="posh-by-elly.apk" aria-label="Download POSH BY ELLY Android APK" title="Download POSH BY ELLY Android APK"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download APK</span></a>
         <button class="icon-button" id="cart-button" type="button" aria-label="Open shopping bag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="cart-count" id="cart-count" aria-live="polite">0</span></button>
         <button class="icon-button mobile-menu" id="menu-button" type="button" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </div>
@@ -390,7 +390,6 @@
   <dialog id="application-dialog" aria-labelledby="application-title"><div class="dialog-head"><div><h2 id="application-title">Join our community</h2><p>Tell us a little about yourself to apply as a sub-agent.</p></div><button class="close-button" type="button" data-close="application-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="application-content"></div></dialog>
   <dialog id="admin-dialog" aria-labelledby="admin-title"><div class="dialog-head"><div><h2 id="admin-title">Owner tools</h2><p>Product, application and order controls for this browser demo.</p></div><button class="close-button" type="button" data-close="admin-dialog" aria-label="Close">&times;</button></div><div class="dialog-body" id="admin-content"></div></dialog>
   <dialog id="legal-dialog" aria-labelledby="legal-title"><div class="dialog-head"><div><h2 id="legal-title">Privacy notice</h2><p>POSH BY ELLY · Local preview</p></div><button class="close-button" type="button" data-close="legal-dialog" aria-label="Close">&times;</button></div><div class="dialog-body legal-copy" id="legal-content"></div></dialog>
-  <dialog id="install-dialog" aria-labelledby="install-title"><div class="dialog-head"><div><h2 id="install-title">Get POSH BY ELLY</h2><p>Add the shop to your device for quick access.</p></div><button class="close-button" type="button" data-close="install-dialog" aria-label="Close">&times;</button></div><div class="dialog-body"><p id="install-help" class="subtle"></p><p class="payment-note"><strong>About this app:</strong> POSH BY ELLY is an installable web app. Your browser adds it to your device; this site does not provide an APK or app-store package.</p></div></dialog>
   <script>
     (() => {
       "use strict";
@@ -753,46 +752,9 @@
         $("#menu-button").setAttribute("aria-expanded", String(open));
       });
       $$("#nav-links a").forEach((link) => link.addEventListener("click", () => { $("#nav-links").classList.remove("open"); $("#menu-button").setAttribute("aria-expanded", "false"); }));
-      let installPrompt = null;
-      const installButton = $("#install-button");
-      const appIsInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      const downloadButton = $("#download-button");
       const launchedAsAndroidApk = new URLSearchParams(location.search).get("source") === "android-app";
-      if (appIsInstalled || launchedAsAndroidApk) installButton.hidden = true;
-      const showInstallHelp = () => {
-        const userAgent = navigator.userAgent || "";
-        const isIOS = /iPhone|iPad|iPod/i.test(userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        let instructions = "In Chrome or Edge, select the install icon in the address bar or choose Install app from the browser menu.";
-        if (isIOS) instructions = "In Safari, tap Share, choose Add to Home Screen, then tap Add.";
-        else if (/Android/i.test(userAgent)) instructions = "Open your browser menu and choose Install app or Add to Home Screen.";
-        $("#install-help").textContent = instructions;
-        openDialog("install-dialog");
-      };
-      window.addEventListener("beforeinstallprompt", (event) => {
-        event.preventDefault();
-        installPrompt = event;
-      });
-      installButton.addEventListener("click", async () => {
-        if (!installPrompt) {
-          showInstallHelp();
-          return;
-        }
-        const deferredPrompt = installPrompt;
-        installPrompt = null;
-        try {
-          await deferredPrompt.prompt();
-          const choice = await deferredPrompt.userChoice;
-          if (choice.outcome === "accepted") installButton.hidden = true;
-          else toast("Installation was canceled. You can install POSH BY ELLY later from your browser menu.");
-        } catch (error) {
-          console.error("Could not start app installation:", error);
-          showInstallHelp();
-        }
-      });
-      window.addEventListener("appinstalled", () => {
-        installPrompt = null;
-        installButton.hidden = true;
-        toast("POSH BY ELLY is installed.");
-      });
+      if (launchedAsAndroidApk) downloadButton.hidden = true;
       $("#year").textContent = new Date().getFullYear();
       if (new URLSearchParams(location.search).get("ref")) {
         const code = new URLSearchParams(location.search).get("ref").slice(0, 40);
